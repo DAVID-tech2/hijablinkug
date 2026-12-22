@@ -43,7 +43,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F4F7FA] text-[#0F172A] pb-16 md:pb-0">
+    <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#F4F7FA] text-[#0F172A] pt-[92px] sm:pt-[104px] pb-16 md:pb-0">
       <Navbar />
       <div className="flex-1 w-full min-w-0">{renderPage()}</div>
       <Footer />

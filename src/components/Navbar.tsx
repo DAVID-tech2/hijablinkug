@@ -77,7 +77,7 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header ref={navRef} className="sticky top-0 z-40 w-full">
+    <header ref={navRef} className="fixed top-0 inset-x-0 z-40 w-full">
       {/* Top Announcement Bar */}
       <div className="bg-[#0284C7] text-white text-[11px] sm:text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
