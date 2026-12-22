@@ -20,8 +20,9 @@ export const Navbar: React.FC = () => {
     cartCount,
     wishlistIds,
     setCartOpen,
-    setWishlistOpen,
     setAccountOpen,
+    currentUser,
+    sessionEmail,
     navigate,
     route,
     setActiveDepartment,
@@ -36,7 +37,7 @@ export const Navbar: React.FC = () => {
   const navRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -78,8 +79,12 @@ export const Navbar: React.FC = () => {
 
   return (
     <header ref={navRef} className="fixed top-0 inset-x-0 z-40 w-full">
-      {/* Top Announcement Bar */}
-      <div className="bg-[#0284C7] text-white text-[11px] sm:text-xs py-1.5 px-4">
+      {/* Top Announcement Bar — hides smoothly on scroll */}
+      <div
+        className={`bg-[#0284C7] text-white text-[11px] sm:text-xs px-4 overflow-hidden transition-all duration-300 ${
+          scrolled ? 'max-h-0 py-0 opacity-0' : 'max-h-10 py-1.5 opacity-100'
+        }`}
+      >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="truncate font-medium">{settings.announcementText}</div>
           <button
@@ -273,20 +278,30 @@ export const Navbar: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setAccountOpen(true)}
+              onClick={() => {
+                if (currentUser?.email || sessionEmail) {
+                  go('account');
+                } else {
+                  setAccountOpen(true);
+                }
+              }}
               aria-label="Account"
               title="Account"
-              className="p-2 rounded-full hover:bg-[#F1F5F9] text-[#1E293B] transition cursor-pointer"
+              className={`p-2 rounded-full hover:bg-[#F1F5F9] transition cursor-pointer ${
+                route === 'account' ? 'text-[#0284C7]' : 'text-[#1E293B]'
+              }`}
             >
               <User className="w-5 h-5" />
             </button>
 
             <button
               type="button"
-              onClick={() => setWishlistOpen(true)}
+              onClick={() => go('wishlist')}
               aria-label="Favorites"
               title="Favorites"
-              className="relative p-2 rounded-full hover:bg-[#F1F5F9] text-[#1E293B] transition cursor-pointer"
+              className={`relative p-2 rounded-full hover:bg-[#F1F5F9] transition cursor-pointer ${
+                route === 'wishlist' ? 'text-[#DC2626]' : 'text-[#1E293B]'
+              }`}
             >
               <Heart className="w-5 h-5" />
               {wishlistIds.length > 0 && (

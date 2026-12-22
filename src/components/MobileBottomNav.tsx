@@ -8,7 +8,8 @@ export const MobileBottomNav: React.FC = () => {
     navigate,
     wishlistIds,
     cartCount,
-    setWishlistOpen,
+    currentUser,
+    sessionEmail,
     setCartOpen,
     setAccountOpen,
     setActiveDepartment,
@@ -53,8 +54,10 @@ export const MobileBottomNav: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setWishlistOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-0.5 text-[#334155] active:text-[#DC2626] cursor-pointer"
+          onClick={() => navigate('wishlist')}
+          className={`relative flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            route === 'wishlist' ? 'text-[#DC2626]' : 'text-[#334155]'
+          }`}
         >
           <div className="relative">
             <Heart className="w-5 h-5" />
@@ -85,8 +88,16 @@ export const MobileBottomNav: React.FC = () => {
 
         <button
           type="button"
-          onClick={() => setAccountOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 text-[#334155] active:text-[#0284C7] cursor-pointer"
+          onClick={() => {
+            if (currentUser?.email || sessionEmail) {
+              navigate('account');
+            } else {
+              setAccountOpen(true);
+            }
+          }}
+          className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            route === 'account' ? 'text-[#0284C7]' : 'text-[#334155]'
+          }`}
         >
           <User className="w-5 h-5" />
           <span className="text-[10px] font-semibold">Profile</span>

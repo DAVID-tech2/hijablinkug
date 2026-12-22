@@ -15,6 +15,8 @@ import { ShopPage } from './pages/ShopPage';
 import { BlogPage } from './pages/BlogPage';
 import { ContactPage } from './pages/ContactPage';
 import { AboutPage, SizeGuidePage, FaqPage } from './pages/InfoPages';
+import { AccountPage } from './pages/AccountPage';
+import { WishlistPage } from './pages/WishlistPage';
 import { AdminPage } from './pages/AdminPage';
 
 const AppContent: React.FC = () => {
@@ -34,6 +36,10 @@ const AppContent: React.FC = () => {
         return <SizeGuidePage />;
       case 'faq':
         return <FaqPage />;
+      case 'account':
+        return <AccountPage />;
+      case 'wishlist':
+        return <WishlistPage />;
       case 'manage':
         return <AdminPage />;
       case 'home':

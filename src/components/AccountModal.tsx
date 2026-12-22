@@ -47,6 +47,8 @@ export const AccountModal: React.FC = () => {
     } else {
       setEmail('');
       setPassword('');
+      close();
+      navigate('account');
     }
   };
 
@@ -55,7 +57,12 @@ export const AccountModal: React.FC = () => {
     setSubmitting(true);
     const res = await signInWithGoogle();
     setSubmitting(false);
-    if (!res.ok) setError(res.error || 'Google sign-in failed.');
+    if (!res.ok) {
+      setError(res.error || 'Google sign-in failed.');
+    } else {
+      close();
+      navigate('account');
+    }
   };
 
   return (
@@ -112,6 +119,18 @@ export const AccountModal: React.FC = () => {
                 <div className="text-xl font-bold text-[#0F172A] mt-1">{orders.length}</div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                navigate('account');
+              }}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F4F7FA] hover:bg-sky-50 border border-[#E2E8F0] text-sm font-bold text-[#0F172A] transition cursor-pointer"
+            >
+              <User className="w-4 h-4 text-[#0284C7]" />
+              Open Full Account Page
+            </button>
 
             {isManagerAuthenticated && (
               <button

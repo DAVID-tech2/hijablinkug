@@ -65,11 +65,15 @@ const ROUTE_PATHS: Record<AppRoute, string> = {
   about: '/about',
   'size-guide': '/size-guide',
   faq: '/faq',
+  account: '/account',
+  wishlist: '/wishlist',
   manage: '/manage',
 };
 
 function pathToRoute(pathname: string): AppRoute {
   if (pathname.startsWith('/admin') || pathname.startsWith('/manage')) return 'manage';
+  if (pathname.startsWith('/account')) return 'account';
+  if (pathname.startsWith('/wishlist')) return 'wishlist';
   if (pathname.startsWith('/shop')) return 'shop';
   if (pathname.startsWith('/blog')) return 'blog';
   if (pathname.startsWith('/contact')) return 'contact';

@@ -17,6 +17,8 @@ export type AppRoute =
   | 'about'
   | 'size-guide'
   | 'faq'
+  | 'account'
+  | 'wishlist'
   | 'manage';
 
 export type CollectionFilter = 'all' | 'featured' | 'new' | 'deals';
