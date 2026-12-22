@@ -1,0 +1,13 @@
+# Dependencies
+node_modules
+dist
+dist-ssr
+*.local
+
+# Environment & Secrets (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+*.pem
+*service-account*.json
+*firebase-adminsdk*.json

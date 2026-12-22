@@ -1,0 +1,18 @@
+{
+  "name": "Hijab Link UG — Modest Fashion Boutique",
+  "short_name": "Hijab Link UG",
+  "description": "Modest Dressing, Trendy Styles — Your Best Hijab Plug in Uganda. 65 Main Street, Jinja.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F0F0F",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
