@@ -16,8 +16,8 @@ export const DEFAULT_SETTINGS: StoreSettings = {
     'Welcome to Hijab Link UG — New Turkish Abayas & Modest Sets In Stock • Free Pickup at 65 Main St, Jinja • Call/WhatsApp +256 705 566 928',
   deliveryPolicyText:
     'Delivery fees are not charged at checkout. After you place your order, our Hijab Link UG support team will call or WhatsApp you to confirm availability and agree on the best delivery fee for your location.',
-  socialInstagram: 'https://instagram.com/hijablinkug',
-  socialTiktok: 'https://tiktok.com/@hijablinkug',
+  socialInstagram: 'https://www.instagram.com/hijab_link_ug/',
+  socialTiktok: 'https://www.tiktok.com/@hijab_link_ug',
 };
 
 export const HERO_SLIDES = [

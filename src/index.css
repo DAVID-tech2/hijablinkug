@@ -17,6 +17,8 @@
     font-family: var(--font-sans);
     background-color: #F4F7FA;
     color: #0F172A;
+    overflow-x: hidden;
+    max-width: 100vw;
   }
 
   h1, h2, h3, h4, .font-display {

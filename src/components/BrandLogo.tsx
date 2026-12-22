@@ -20,16 +20,16 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         className="object-contain shrink-0 rounded-md"
       />
       {showText && (
-        <div className="leading-tight">
+        <div className="leading-tight min-w-0">
           <div
-            className={`text-base sm:text-lg font-extrabold tracking-tight ${
+            className={`text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap ${
               dark ? 'text-white' : 'text-[#0F172A]'
             }`}
           >
             Hijab Link <span className={dark ? 'text-[#38BDF8]' : 'text-[#DC2626]'}>UG</span>
           </div>
           <div
-            className={`text-[10px] font-medium tracking-wide ${
+            className={`hidden sm:block text-[10px] font-medium tracking-wide truncate ${
               dark ? 'text-sky-200' : 'text-[#64748B]'
             }`}
           >

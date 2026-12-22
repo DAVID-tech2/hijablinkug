@@ -125,7 +125,7 @@ export const ConciergeStack: React.FC = () => {
   return (
     <>
       {isConciergeOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-5 z-[60] w-[calc(100vw-2rem)] sm:w-[380px] h-[510px] max-h-[calc(100vh-7.5rem)] rounded-2xl overflow-hidden shadow-2xl border border-[#E2E8F0] bg-white flex flex-col animate-fade-up">
+        <div className="fixed bottom-36 md:bottom-24 right-3 sm:right-5 z-[60] w-[calc(100vw-1.5rem)] sm:w-[380px] h-[480px] max-h-[calc(100vh-11rem)] rounded-2xl overflow-hidden shadow-2xl border border-[#E2E8F0] bg-white flex flex-col animate-fade-up">
           {/* Header */}
           <div className="bg-[#0284C7] text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
@@ -276,8 +276,8 @@ export const ConciergeStack: React.FC = () => {
         </div>
       )}
 
-      {/* Floating Bottom-Right Stack */}
-      <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-center gap-2.5">
+      {/* Floating Bottom-Right Stack (lifted above mobile bottom navbar) */}
+      <div className="fixed bottom-20 md:bottom-5 right-4 md:right-5 z-[60] flex flex-col items-center gap-2.5">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

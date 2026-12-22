@@ -64,17 +64,17 @@ export const Navbar: React.FC = () => {
 
       {/* Main White Navigation Bar */}
       <nav
-        className={`bg-white border-b border-[#E2E8F0] transition-shadow ${
+        className={`bg-white border-b border-[#E2E8F0] transition-shadow w-full ${
           scrolled ? 'shadow-md' : 'shadow-xs'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 min-w-0">
           <button
             type="button"
             onClick={() => navigate('store')}
-            className="text-left focus:outline-none cursor-pointer shrink-0"
+            className="text-left focus:outline-none cursor-pointer shrink-0 min-w-0"
           >
-            <BrandLogo size={42} />
+            <BrandLogo size={38} />
           </button>
 
           {/* Desktop Navigation Links */}
