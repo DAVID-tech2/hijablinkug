@@ -5,6 +5,7 @@ import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { ProductModal } from './components/ProductModal';
+import { WishlistDrawer } from './components/WishlistDrawer';
 import { AccountModal } from './components/AccountModal';
 import { ConciergeStack } from './components/ConciergeStack';
 import { ToastContainer } from './components/ToastContainer';
@@ -24,6 +25,7 @@ const AppContent: React.FC = () => {
       <CartDrawer />
       <CheckoutModal />
       <ProductModal />
+      <WishlistDrawer />
       <AccountModal />
       <ToastContainer />
       {route === 'store' && <ConciergeStack />}

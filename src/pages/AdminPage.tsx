@@ -517,6 +517,28 @@ export const AdminPage: React.FC = () => {
                 className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
               />
             </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">Instagram Link</label>
+              <input
+                type="url"
+                value={settingsDraft.socialInstagram}
+                onChange={(e) =>
+                  setSettingsDraft({ ...settingsDraft, socialInstagram: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold mb-1">TikTok Link</label>
+              <input
+                type="url"
+                value={settingsDraft.socialTiktok}
+                onChange={(e) =>
+                  setSettingsDraft({ ...settingsDraft, socialTiktok: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+              />
+            </div>
           </div>
           <div>
             <label className="block text-xs font-bold mb-1">Top Announcement Banner</label>

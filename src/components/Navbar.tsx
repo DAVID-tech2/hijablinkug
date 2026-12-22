@@ -9,6 +9,7 @@ export const Navbar: React.FC = () => {
     cartCount,
     wishlistIds,
     setCartOpen,
+    setWishlistOpen,
     setAccountOpen,
     navigate,
     route,
@@ -124,9 +125,10 @@ export const Navbar: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setAccountOpen(true)}
+              onClick={() => setWishlistOpen(true)}
               aria-label="Wishlist"
-              className="hidden sm:inline-flex relative p-2 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition cursor-pointer"
+              title="Saved Items"
+              className="relative p-2 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition cursor-pointer"
             >
               <Heart className="w-5 h-5" />
               {wishlistIds.length > 0 && (

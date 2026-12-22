@@ -79,6 +79,8 @@ interface StoreContextValue {
   setActiveDepartment: (d: DepartmentId) => void;
   isCartOpen: boolean;
   setCartOpen: (open: boolean) => void;
+  isWishlistOpen: boolean;
+  setWishlistOpen: (open: boolean) => void;
   isCheckoutOpen: boolean;
   setCheckoutOpen: (open: boolean) => void;
   isAccountOpen: boolean;
@@ -138,6 +140,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
   const [activeDepartment, setActiveDepartment] = useState<DepartmentId>('all');
   const [isCartOpen, setCartOpen] = useState(false);
+  const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
   const [isAccountOpen, setAccountOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
@@ -469,6 +472,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setActiveDepartment,
         isCartOpen,
         setCartOpen,
+        isWishlistOpen,
+        setWishlistOpen,
         isCheckoutOpen,
         setCheckoutOpen,
         isAccountOpen,

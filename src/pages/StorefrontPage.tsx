@@ -170,18 +170,22 @@ export const StorefrontPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Right Real Boutique Photo Showcase */}
-            <div className="lg:col-span-5 relative bg-[#F1F5F9] min-h-[320px] sm:min-h-[380px] lg:min-h-full order-1 lg:order-2 overflow-hidden">
-              {HERO_SLIDES.map((s, idx) => (
-                <img
-                  key={s.id}
-                  src={s.image}
-                  alt={s.title}
-                  className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-700 ${
-                    idx === slideIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                  }`}
-                />
-              ))}
+            {/* Right Real Boutique Photo Showcase — True Horizontal Sliding Track */}
+            <div className="lg:col-span-5 relative bg-[#F1F5F9] min-h-[340px] sm:min-h-[420px] lg:min-h-full order-1 lg:order-2 overflow-hidden">
+              <div
+                className="flex h-full w-full transition-transform duration-700 ease-in-out"
+                style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+              >
+                {HERO_SLIDES.map((s) => (
+                  <div key={s.id} className="w-full h-full shrink-0 relative min-h-[340px] sm:min-h-[420px] lg:min-h-[480px]">
+                    <img
+                      src={s.image}
+                      alt={s.title}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                ))}
+              </div>
 
               {/* Prev / Next Arrows */}
               <button
