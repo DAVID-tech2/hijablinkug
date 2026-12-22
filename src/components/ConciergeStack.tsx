@@ -126,7 +126,7 @@ export const ConciergeStack: React.FC = () => {
     <>
       {/* Slide-Up AI Concierge Chat Drawer */}
       {isConciergeOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[390px] h-[540px] max-h-[75vh] rounded-3xl overflow-hidden shadow-2xl border border-[#C9A227]/40 bg-[#FAF9F6] flex flex-col animate-fade-up">
+        <div className="fixed bottom-24 right-4 sm:right-5 z-[60] w-[calc(100vw-2rem)] sm:w-[390px] h-[520px] max-h-[calc(100vh-7.5rem)] rounded-3xl overflow-hidden shadow-2xl border border-[#C9A227]/40 bg-[#FAF9F6] flex flex-col animate-fade-up">
           {/* Header */}
           <div className="bg-[#0F0F0F] text-white px-5 py-4 flex items-center justify-between border-b border-[#C9A227]/35">
             <div className="flex items-center gap-3">
@@ -281,14 +281,14 @@ export const ConciergeStack: React.FC = () => {
       )}
 
       {/* Floating Bottom-Right Vertical Concierge Stack */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-3">
+      <div className="fixed bottom-5 right-5 z-[60] flex flex-col items-center gap-3">
         {/* 1. Scroll-to-Top (Top of stack) */}
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll to top"
           className={`w-11 h-11 rounded-full bg-white/95 border border-[#C9A227]/70 text-[#0F0F0F] shadow-md hover:bg-[#FAF9F6] hover:border-[#C9A227] flex items-center justify-center transition-all duration-300 cursor-pointer ${
-            showScrollTop
+            showScrollTop && !isConciergeOpen
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 translate-y-3 pointer-events-none'
           }`}
@@ -303,7 +303,9 @@ export const ConciergeStack: React.FC = () => {
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
           title={`WhatsApp ${settings.displayPhone}`}
-          className="w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#1FB859] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-all duration-200"
+          className={`w-12 h-12 rounded-full bg-[#25D366] hover:bg-[#1FB859] text-white shadow-lg flex items-center justify-center hover:scale-105 transition-all duration-200 ${
+            isConciergeOpen ? 'opacity-0 scale-75 pointer-events-none hidden' : 'opacity-100'
+          }`}
         >
           <MessageCircle className="w-6 h-6" />
         </a>
