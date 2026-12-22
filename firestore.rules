@@ -45,6 +45,7 @@ service cloud.firestore {
     //   - rating: number (optional, 1..5)
     //   - productTag: string (optional, 0..120 chars)
     //   - date: string (optional, 0..64 chars)
+    //   - avatar: string (optional, 0..2000 chars)
     //
     // Collection: blog/{docId}
     // Access: Public read; Admin create/update/delete
@@ -57,12 +58,15 @@ service cloud.firestore {
     //   - date: string (optional, 0..64 chars)
     //   - content: list (optional, max 100 items)
     //   - image: string (optional, 0..2000 chars)
+    //   - views: number (optional, 0..100000000)
     //
     // Collection: orders/{orderId}
     // Access: Public create (guest checkout, status forced to 'pending' for non-admins);
-    //         Admin read/update/delete (contains customer PII)
+    //         Read by admin or signed-in verified customer matching customerEmail;
+    //         Admin update/delete (contains customer PII)
     // Fields:
     //   - customerName: string (required, 1..120 chars)
+    //   - customerEmail: string (optional, 0..200 chars)
     //   - phone: string (required, 5..40 chars)
     //   - items: list (required, 1..50 items)
     //   - subtotal: number (required, >= 0, <= 100000000)
@@ -77,6 +81,7 @@ service cloud.firestore {
     //   - transactionId: string (optional, 0..128 chars)
     //   - total: number (optional, >= 0, <= 110000000)
     //   - status: string (optional, enum; must be 'pending' on non-admin create)
+    //   - isDemo: bool (optional)
     //
     // Collection: inquiries/{inquiryId}
     // Access: Public create (contact form); Admin read/update/delete (contains PII)
@@ -108,20 +113,6 @@ service cloud.firestore {
           'admin@hijablinkug.com',
           'hijablinkug@gmail.com'
         ];
-    }
-
-    function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-
-    function uidUnchanged() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid;
-    }
-
-    function uidNotModified() {
-      return !('uid' in request.resource.data) ||
-        request.resource.data.uid == resource.data.uid;
     }
 
     function hasRequiredFields(fields) {
@@ -220,7 +211,7 @@ service cloud.firestore {
     }
 
     function isValidTestimonial(data) {
-      let allowed = ['id', 'name', 'location', 'rating', 'comment', 'productTag', 'date'];
+      let allowed = ['id', 'name', 'location', 'rating', 'comment', 'productTag', 'date', 'avatar'];
       return hasOnlyAllowedFields(allowed) &&
         hasRequiredFields(['name', 'comment']) &&
         isOptionalString(data, 'id', 1, 128) &&
@@ -229,11 +220,12 @@ service cloud.firestore {
         isOptionalString(data, 'location', 0, 120) &&
         isOptionalNumberInRange(data, 'rating', 1, 5) &&
         isOptionalString(data, 'productTag', 0, 120) &&
-        isOptionalString(data, 'date', 0, 64);
+        isOptionalString(data, 'date', 0, 64) &&
+        isOptionalString(data, 'avatar', 0, 2000);
     }
 
     function isValidBlogPost(data) {
-      let allowed = ['id', 'title', 'category', 'readTime', 'date', 'excerpt', 'content', 'image'];
+      let allowed = ['id', 'title', 'category', 'readTime', 'date', 'excerpt', 'content', 'image', 'views'];
       return hasOnlyAllowedFields(allowed) &&
         hasRequiredFields(['title', 'excerpt']) &&
         isOptionalString(data, 'id', 1, 128) &&
@@ -243,14 +235,15 @@ service cloud.firestore {
         isOptionalString(data, 'readTime', 0, 50) &&
         isOptionalString(data, 'date', 0, 64) &&
         (!('content' in data) || (data.content is list && data.content.size() <= 100)) &&
-        isOptionalString(data, 'image', 0, 2000);
+        isOptionalString(data, 'image', 0, 2000) &&
+        isOptionalNumberInRange(data, 'views', 0, 100000000);
     }
 
     function isValidOrder(data) {
       let allowed = [
-        'id', 'createdAt', 'customerName', 'phone', 'address', 'notes',
+        'id', 'createdAt', 'customerName', 'customerEmail', 'phone', 'address', 'notes',
         'deliveryMethod', 'deliveryFee', 'deliveryNote', 'paymentMethod',
-        'transactionId', 'items', 'subtotal', 'total', 'status'
+        'transactionId', 'items', 'subtotal', 'total', 'status', 'isDemo'
       ];
       let validDelivery = ['jinja_pickup', 'jinja_local', 'kampala_upcountry'];
       let validPayment = ['mtn_momo', 'airtel_money', 'pay_on_delivery'];
@@ -260,6 +253,7 @@ service cloud.firestore {
         isOptionalString(data, 'id', 1, 128) &&
         isOptionalString(data, 'createdAt', 1, 64) &&
         isValidString(data.customerName, 1, 120) &&
+        isOptionalString(data, 'customerEmail', 0, 200) &&
         isValidString(data.phone, 5, 40) &&
         isOptionalString(data, 'address', 0, 500) &&
         isOptionalString(data, 'notes', 0, 1000) &&
@@ -271,7 +265,8 @@ service cloud.firestore {
         data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
         data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000000 &&
         isOptionalNumberInRange(data, 'total', 0, 110000000) &&
-        (!('status' in data) || (data.status is string && data.status in validStatuses));
+        (!('status' in data) || (data.status is string && data.status in validStatuses)) &&
+        isOptionalBool(data, 'isDemo');
     }
 
     function isValidInquiry(data) {
@@ -326,7 +321,13 @@ service cloud.firestore {
     }
 
     match /orders/{orderId} {
-      allow read: if isAdmin();
+      allow read: if isAdmin() || (
+        isAuthenticated() &&
+        request.auth.token.email is string &&
+        request.auth.token.email_verified == true &&
+        'customerEmail' in resource.data &&
+        resource.data.customerEmail == request.auth.token.email.lower()
+      );
       allow create: if isValidOrder(request.resource.data) &&
         (!('status' in request.resource.data) ||
           request.resource.data.status == 'pending' ||

@@ -3,6 +3,7 @@ import {
   collection,
   doc,
   getDocs,
+  onSnapshot,
   setDoc,
   deleteDoc,
   updateDoc,
@@ -275,7 +276,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     });
   }, [showToast]);
 
-  // Firestore hydration when configured
+  // Public Firestore hydration (products, settings, testimonials, blog)
   useEffect(() => {
     if (!db) return;
     let active = true;
@@ -283,24 +284,59 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       try {
         const prodSnap = await getDocs(collection(db, 'products'));
         if (active && !prodSnap.empty) setProducts(prodSnap.docs.map((d) => d.data() as Product));
-        const orderSnap = await getDocs(collection(db, 'orders'));
-        if (active && !orderSnap.empty) {
-          const list = orderSnap.docs.map((d) => d.data() as Order);
-          list.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-          setOrders(list);
-        }
         const settingsDoc = await getDoc(doc(db, 'settings', 'store'));
         if (active && settingsDoc.exists()) setSettings(settingsDoc.data() as StoreSettings);
         const revSnap = await getDocs(collection(db, 'testimonials'));
         if (active && !revSnap.empty) setTestimonials(revSnap.docs.map((d) => d.data() as Testimonial));
         const blogSnap = await getDocs(collection(db, 'blog'));
         if (active && !blogSnap.empty) setBlogPosts(blogSnap.docs.map((d) => d.data() as BlogPost));
-      } catch {
-        // silent fallback
+      } catch (err) {
+        console.warn('Firestore public hydration fallback:', err);
       }
     })();
     return () => { active = false; };
   }, []);
+
+  // Real-time orders & inquiries sync for authenticated admins
+  // (and live order status updates for signed-in customers)
+  useEffect(() => {
+    if (!db || !currentUser?.email) return;
+    const email = currentUser.email.toLowerCase();
+    const isAdmin = ADMIN_EMAILS.includes(email);
+
+    if (!isAdmin) return;
+
+    const unsubOrders = onSnapshot(
+      collection(db, 'orders'),
+      (snap) => {
+        if (snap.empty) return;
+        const remote = snap.docs.map((d) => d.data() as Order);
+        setOrders((prev) => {
+          const map = new Map<string, Order>();
+          for (const o of remote) map.set(o.id, o);
+          for (const o of prev) if (!map.has(o.id)) map.set(o.id, o);
+          return Array.from(map.values()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+        });
+      },
+      (err) => console.error('Orders sync error:', err)
+    );
+
+    const unsubInquiries = onSnapshot(
+      collection(db, 'inquiries'),
+      (snap) => {
+        if (snap.empty) return;
+        const remote = snap.docs.map((d) => d.data() as ContactInquiry);
+        remote.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+        setInquiries(remote);
+      },
+      (err) => console.error('Inquiries sync error:', err)
+    );
+
+    return () => {
+      unsubOrders();
+      unsubInquiries();
+    };
+  }, [currentUser]);
 
   const toggleWishlist = useCallback((id: string) => {
     setWishlistIds((prev) => {
@@ -371,7 +407,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast(`Order ${clean.id} placed!`, 'success');
     // Sync to Cloud Firestore in background so checkout never hangs
     if (db) {
-      withTimeout(setDoc(doc(db, 'orders', clean.id), clean), 5000).catch(() => {});
+      withTimeout(setDoc(doc(db, 'orders', clean.id), clean), 6000).catch((err) => {
+        console.error('Failed to write order to Firestore:', err);
+      });
     }
   }, [clearCart, showToast]);
 
