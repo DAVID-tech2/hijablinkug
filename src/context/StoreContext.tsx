@@ -152,6 +152,8 @@ interface StoreContextValue {
   signOutAccount: () => Promise<void>;
   toasts: ToastMessage[];
   showToast: (title: string, type?: 'success' | 'info' | 'error') => void;
+  ordersSyncError: string | null;
+  refreshOrders: () => Promise<void>;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -217,6 +219,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [sessionEmail, setSessionEmail] = useState<string | null>(() =>
     localStorage.getItem(STORAGE_KEYS.sessionAdmin)
   );
+  const [ordersSyncError, setOrdersSyncError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const showToast = useCallback((title: string, type: 'success' | 'info' | 'error' = 'success') => {
@@ -309,7 +312,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const unsubOrders = onSnapshot(
       collection(db, 'orders'),
       (snap) => {
-        if (snap.empty) return;
+        setOrdersSyncError(null);
         const remote = snap.docs.map((d) => d.data() as Order);
         setOrders((prev) => {
           const map = new Map<string, Order>();
@@ -318,7 +321,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           return Array.from(map.values()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
         });
       },
-      (err) => console.error('Orders sync error:', err)
+      (err) => {
+        console.error('Orders sync error:', err);
+        setOrdersSyncError(
+          err.code === 'permission-denied'
+            ? 'Firestore permission denied reading orders. Make sure your admin email is verified (click Verify Email in My Account or sign in with Google), then refresh.'
+            : `Could not sync live orders (${err.code || err.message}).`
+        );
+      }
     );
 
     const unsubInquiries = onSnapshot(
@@ -480,6 +490,29 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const markInquiryRead = useCallback((id: string) => {
     setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, read: true } : i)));
   }, []);
+
+  const refreshOrders = useCallback(async () => {
+    if (!db) return;
+    try {
+      setOrdersSyncError(null);
+      const snap = await getDocs(collection(db, 'orders'));
+      const remote = snap.docs.map((d) => d.data() as Order);
+      setOrders((prev) => {
+        const map = new Map<string, Order>();
+        for (const o of remote) map.set(o.id, o);
+        for (const o of prev) if (!map.has(o.id)) map.set(o.id, o);
+        return Array.from(map.values()).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+      });
+      showToast(`Synced ${remote.length} order(s) from database`, 'success');
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      setOrdersSyncError(
+        code === 'permission-denied'
+          ? 'Permission denied reading orders — please verify your admin email in My Account (or sign in with Google) so Firestore allows reading live orders.'
+          : 'Could not refresh orders from Firestore.'
+      );
+    }
+  }, [showToast]);
 
   const isManagerAuthenticated = Boolean(
     (currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase())) ||
@@ -684,6 +717,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         signOutAccount,
         toasts,
         showToast,
+        ordersSyncError,
+        refreshOrders,
       }}
     >
       {children}

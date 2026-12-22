@@ -52,6 +52,8 @@ export const AdminPage: React.FC = () => {
     saveBlogPost,
     deleteBlogPost,
     markInquiryRead,
+    ordersSyncError,
+    refreshOrders,
     navigate,
     setAccountOpen,
   } = useStore();
@@ -396,23 +398,44 @@ export const AdminPage: React.FC = () => {
       {/* ORDERS */}
       {tab === 'orders' && (
         <div className="space-y-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-            {(['all', 'pending', 'paid', 'dispatched', 'completed', 'cancelled'] as const).map(
-              (st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setOrderFilter(st)}
-                  className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold capitalize border cursor-pointer ${
-                    orderFilter === st
-                      ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                      : 'bg-white border-[#E2E8F0] text-[#475569]'
-                  }`}
-                >
-                  {st}
-                </button>
-              )
-            )}
+          {ordersSyncError && (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-[#DC2626] flex flex-wrap items-center justify-between gap-3">
+              <span><strong>Live Sync Alert:</strong> {ordersSyncError}</span>
+              <button
+                type="button"
+                onClick={refreshOrders}
+                className="px-3 py-1.5 rounded-lg bg-[#DC2626] text-white font-bold cursor-pointer"
+              >
+                Retry Sync
+              </button>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {(['all', 'pending', 'paid', 'dispatched', 'completed', 'cancelled'] as const).map(
+                (st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setOrderFilter(st)}
+                    className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold capitalize border cursor-pointer ${
+                      orderFilter === st
+                        ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                        : 'bg-white border-[#E2E8F0] text-[#475569]'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                )
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={refreshOrders}
+              className="px-3.5 py-1.5 rounded-lg bg-white border border-[#CBD5E1] hover:border-[#0284C7] text-xs font-bold text-[#0F172A] cursor-pointer"
+            >
+              Refresh Orders
+            </button>
           </div>
           <div className="space-y-3">
             {filteredOrders.map((order) => (
