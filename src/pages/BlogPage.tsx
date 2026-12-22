@@ -1,158 +1,184 @@
 import React, { useState, useMemo } from 'react';
-import { BookOpen, X, ArrowRight, Clock, Calendar } from 'lucide-react';
+import { Calendar, Eye, Clock, ArrowRight, Search, X } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import type { BlogPost } from '../types';
 
+const SIDEBAR_CATEGORIES = [
+  'Fashion Tips',
+  'Lifestyle',
+  'Shopping Guide',
+  'Style Guide',
+  'Trends',
+];
+
 export const BlogPage: React.FC = () => {
   const { blogPosts, navigate } = useStore();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All Articles');
+  const [search, setSearch] = useState('');
   const [activePost, setActivePost] = useState<BlogPost | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
-  const categories = useMemo(
-    () => ['All', ...Array.from(new Set(blogPosts.map((p) => p.category)))],
-    [blogPosts]
-  );
+  const filteredPosts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return blogPosts.filter((post) => {
+      if (selectedCategory !== 'All Articles' && post.category !== selectedCategory) return false;
+      if (q) {
+        const hay = `${post.title} ${post.excerpt} ${post.category}`.toLowerCase();
+        return hay.includes(q);
+      }
+      return true;
+    });
+  }, [blogPosts, selectedCategory, search]);
 
-  const filteredPosts = useMemo(
-    () =>
-      selectedCategory === 'All'
-        ? blogPosts
-        : blogPosts.filter((p) => p.category === selectedCategory),
-    [blogPosts, selectedCategory]
-  );
-
-  const leadPost = filteredPosts[0];
-  const gridPosts = filteredPosts.slice(1);
+  const countFor = (cat: string) =>
+    cat === 'All Articles'
+      ? blogPosts.length
+      : blogPosts.filter((p) => p.category === cat).length;
 
   return (
-    <main className="min-h-screen bg-[#F4F7FA] py-10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Editorial Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2.5">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0284C7] text-xs font-bold uppercase tracking-wider">
-            <BookOpen className="w-3.5 h-3.5" /> Hijab Link Journal
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A]">
-            Modest Style, Fabric & Gift Guides
-          </h1>
-          <p className="text-sm text-[#475569]">
-            Practical fashion inspiration, modest layering ideas, and boutique highlights from 65 Main Street, Jinja.
-          </p>
-
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#0284C7] text-white border-[#0284C7]'
-                    : 'bg-white text-[#334155] border-[#E2E8F0] hover:border-[#0284C7]'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Featured Lead Article */}
-        {leadPost && (
-          <article className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
-            <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto bg-[#F1F5F9] overflow-hidden">
-              <img
-                src={leadPost.image}
-                alt={leadPost.title}
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5 text-xs">
-                <span className="px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white font-bold uppercase text-[10px]">
-                  Featured
-                </span>
-                <span className="font-bold text-[#0284C7] uppercase">{leadPost.category}</span>
-                <span className="text-[#94A3B8] inline-flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5" /> {leadPost.date}
-                </span>
-                <span className="text-[#94A3B8] inline-flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" /> {leadPost.readTime}
-                </span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-tight">
-                {leadPost.title}
-              </h2>
-              <p className="text-sm text-[#475569] leading-relaxed">{leadPost.excerpt}</p>
-              <div>
+    <main className="min-h-screen bg-[#F4F7FA] py-8 sm:py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* LEFT: 2-Column Clean Article Grid */}
+          <div className="lg:col-span-8">
+            {filteredPosts.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-[#E2E8F0] p-12 text-center">
+                <p className="text-lg font-bold text-[#0F172A] mb-1">No articles found</p>
+                <p className="text-sm text-[#64748B] mb-4">
+                  Try clearing your search or choosing another category.
+                </p>
                 <button
                   type="button"
-                  onClick={() => setActivePost(leadPost)}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold transition cursor-pointer"
+                  onClick={() => {
+                    setSearch('');
+                    setSelectedCategory('All Articles');
+                  }}
+                  className="px-5 py-2 rounded-lg bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
                 >
-                  Read Full Article <ArrowRight className="w-4 h-4" />
+                  Show All Articles
                 </button>
               </div>
-            </div>
-          </article>
-        )}
-
-        {/* Secondary Editorial Grid */}
-        {gridPosts.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {gridPosts.map((post) => (
-              <article
-                key={post.id}
-                className="group bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-lg hover:border-[#0284C7]/60 transition flex flex-col"
-              >
-                <div className="aspect-[16/10] bg-[#F1F5F9] overflow-hidden">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex items-center gap-2 text-[11px] font-bold uppercase mb-2">
-                    <span className="text-[#DC2626]">{post.category}</span>
-                    <span className="text-[#CBD5E1]">•</span>
-                    <span className="text-[#64748B] font-medium">{post.readTime}</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-[#0F172A] leading-snug mb-2 group-hover:text-[#0284C7] transition">
-                    {post.title}
-                  </h3>
-                  <p className="text-sm text-[#475569] leading-relaxed mb-4 flex-1">
-                    {post.excerpt}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setActivePost(post)}
-                    className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0284C7] hover:underline cursor-pointer"
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {filteredPosts.map((post) => (
+                  <article
+                    key={post.id}
+                    className="group bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
                   >
-                    Read Article <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+                    {/* Image with Top-Left Category Pill */}
+                    <div
+                      onClick={() => setActivePost(post)}
+                      className="relative aspect-[16/11] bg-[#F1F5F9] overflow-hidden cursor-pointer"
+                    >
+                      <img
+                        src={post.image}
+                        alt={post.title}
+                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#DC2626] text-white text-[11px] font-bold shadow-sm">
+                        {post.category}
+                      </span>
+                    </div>
 
-        {/* Shop Callout Banner */}
-        <div className="bg-[#0284C7] text-white rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <h3 className="text-xl font-extrabold">Love these modest style ideas?</h3>
-            <p className="text-sm text-sky-100">
-              Shop abayas, scarves, men’s wear, bags, shoes & perfumes across 8 departments.
-            </p>
+                    {/* Content */}
+                    <div className="p-5 flex-1 flex flex-col">
+                      <h2
+                        onClick={() => setActivePost(post)}
+                        className="text-lg font-bold text-[#0F172A] leading-snug mb-2 group-hover:text-[#0284C7] transition cursor-pointer"
+                      >
+                        {post.title}
+                      </h2>
+                      <p className="text-sm text-[#64748B] leading-relaxed mb-4 line-clamp-2 flex-1">
+                        {post.excerpt}
+                      </p>
+
+                      {/* Meta Row: Date • Views • Read Time */}
+                      <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#64748B] mb-3.5">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5" />
+                          {post.date}
+                        </span>
+                        <span className="text-[#CBD5E1]">•</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5" />
+                          {post.views ?? 420} Views
+                        </span>
+                        <span className="text-[#CBD5E1]">•</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" />
+                          {post.readTime}
+                        </span>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setActivePost(post)}
+                        className="inline-flex items-center gap-1 text-sm font-bold text-[#0284C7] hover:text-[#DC2626] transition cursor-pointer w-fit"
+                      >
+                        <span>Read More</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => navigate('shop')}
-            className="px-6 py-3 rounded-lg bg-white text-[#0284C7] hover:bg-sky-50 text-sm font-bold cursor-pointer shrink-0"
-          >
-            Explore Shop
-          </button>
+
+          {/* RIGHT: Clean Sidebar (Search Blog + Categories with counts) */}
+          <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-[120px]">
+            {/* Search Blog Card */}
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
+              <h3 className="text-base font-bold text-[#0F172A]">Search Blog</h3>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search articles..."
+                  className="w-full pl-4 pr-10 py-2.5 rounded-xl border border-[#CBD5E1] bg-white focus:border-[#0284C7] focus:outline-none text-sm"
+                />
+                <Search className="w-4 h-4 text-[#94A3B8] absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* Categories Card */}
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] p-5 shadow-xs space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="w-1 h-5 rounded-full bg-[#DC2626]" />
+                <h3 className="text-base font-bold text-[#0F172A]">Categories</h3>
+              </div>
+
+              <div className="space-y-1">
+                {['All Articles', ...SIDEBAR_CATEGORIES].map((cat) => {
+                  const active = selectedCategory === cat;
+                  const count = countFor(cat);
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition cursor-pointer ${
+                        active
+                          ? 'bg-sky-50 text-[#0284C7] font-bold'
+                          : 'text-[#334155] hover:bg-[#F8FAFC] font-medium'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span
+                        className={`min-w-[24px] h-6 px-2 rounded-full text-xs font-semibold flex items-center justify-center ${
+                          active
+                            ? 'bg-white text-[#0284C7] shadow-2xs'
+                            : 'bg-[#F1F5F9] text-[#64748B]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
 
@@ -179,12 +205,19 @@ export const BlogPage: React.FC = () => {
               alt={activePost.title}
               className="w-full h-64 sm:h-72 object-cover object-top rounded-xl"
             />
-            <div className="text-xs font-bold text-[#DC2626] uppercase flex items-center gap-2">
-              <span>{activePost.category}</span>
-              <span className="text-[#CBD5E1]">•</span>
-              <span className="text-[#64748B]">{activePost.date}</span>
-              <span className="text-[#CBD5E1]">•</span>
-              <span className="text-[#64748B]">{activePost.readTime}</span>
+            <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#64748B]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#DC2626] text-white font-bold">
+                {activePost.category}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5" /> {activePost.date}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Eye className="w-3.5 h-3.5" /> {activePost.views ?? 420} Views
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5" /> {activePost.readTime}
+              </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-tight">
               {activePost.title}
@@ -195,16 +228,16 @@ export const BlogPage: React.FC = () => {
               ))}
             </div>
             <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap gap-3 justify-between items-center">
-              <span className="text-xs text-[#64748B]">Written by Hijab Link UG Boutique Team</span>
+              <span className="text-xs text-[#64748B]">Hijab Link UG • 65 Main Street, Jinja</span>
               <button
                 type="button"
                 onClick={() => {
                   setActivePost(null);
                   navigate('shop');
                 }}
-                className="px-5 py-2.5 rounded-lg bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
+                className="px-5 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
               >
-                Shop Featured Styles
+                Shop These Styles
               </button>
             </div>
           </div>

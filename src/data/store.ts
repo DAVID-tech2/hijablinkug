@@ -182,7 +182,8 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
     title: 'How to Style a Turkish Belted Abaya from Jumuah to Evening',
     category: 'Style Guide',
     readTime: '3 min read',
-    date: 'Dec 2026',
+    date: '2026-12-18',
+    views: 1248,
     excerpt:
       'Simple layering tips for pairing structured Turkish dresses with silk hijabs, neutral heels, and statement clutches.',
     image: '/images/boutique/look-02.jpg',
@@ -195,9 +196,10 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
   {
     id: 'blog-2',
     title: 'Choosing the Right Hijab Fabric for Uganda’s Warm Weather',
-    category: 'Fabric Tips',
+    category: 'Fashion Tips',
     readTime: '4 min read',
-    date: 'Dec 2026',
+    date: '2026-12-12',
+    views: 982,
     excerpt:
       'Chiffon, jersey, silk-touch, or instant jalabibi? Here is how each fabric performs during sunny days in Jinja and Kampala.',
     image: '/images/boutique/look-07.jpg',
@@ -210,9 +212,10 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
   {
     id: 'blog-3',
     title: 'Eid & Nikah Gift Box Ideas: Oud, Bakhoor & Prayer Mats',
-    category: 'Gifting',
+    category: 'Shopping Guide',
     readTime: '2 min read',
-    date: 'Nov 2026',
+    date: '2026-12-05',
+    views: 845,
     excerpt:
       'Thoughtful Islamic gift combinations for spouses, parents, and friends available right at 65 Main Street, Jinja.',
     image: '/images/products/perfumes-prayer/inara-oud.jpg',
@@ -220,6 +223,22 @@ export const SEED_BLOG_POSTS: BlogPost[] = [
       'A velvet padded prayer mat paired with an electric gold bakhoor burner makes an unforgettable housewarming or wedding gift.',
       'For men, combine a crisp Gulf kanzu/thobe, an embroidered cream kofi cap, and a boxed Arabian oud perfume.',
       'Message us on WhatsApp (+256 705 566 928) and our Jinja team will gladly help assemble and wrap a custom gift bundle.',
+    ],
+  },
+  {
+    id: 'blog-4',
+    title: 'Trending Modest Co-ords & Footwear Pairings for 2026',
+    category: 'Trends',
+    readTime: '3 min read',
+    date: '2026-11-29',
+    views: 719,
+    excerpt:
+      'From embroidered tunic sets to square-toe flat slides and bow block heels — effortless outfits for every invitation.',
+    image: '/images/boutique/look-12.jpg',
+    content: [
+      'Two-piece modest co-ord sets continue to lead occasion wear across Jinja and Kampala thanks to their tailored comfort and clean silhouette.',
+      'Pair ivory and burgundy sets with cream slingback block heels or classic kitten mules for effortless all-day wear at Nikahs and Kuhingira ceremonies.',
+      'Finish with a structured mini top-handle bag and a light spritz of Lattafa Bade’e Al Oud for lasting presence.',
     ],
   },
 ];

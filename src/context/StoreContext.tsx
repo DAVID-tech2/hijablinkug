@@ -47,7 +47,7 @@ const STORAGE_KEYS = {
   cart: 'hl_cart_v3',
   wishlist: 'hl_wishlist_v3',
   testimonials: 'hl_testimonials_v4',
-  blog: 'hl_blog_v3',
+  blog: 'hl_blog_v4',
   inquiries: 'hl_inquiries_v3',
   sessionAdmin: 'hl_session_v3',
 };

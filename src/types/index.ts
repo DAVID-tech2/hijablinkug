@@ -71,6 +71,7 @@ export interface BlogPost {
   category: string;
   readTime: string;
   date: string;
+  views?: number;
   excerpt: string;
   content: string[];
   image: string;
