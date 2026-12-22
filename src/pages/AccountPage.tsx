@@ -69,12 +69,14 @@ export const AccountPage: React.FC = () => {
   }
 
   const savedProducts = products.filter((p) => wishlistIds.includes(p.id));
-  const myOrders = isManagerAuthenticated
-    ? orders
-    : orders.filter((o) =>
-        o.customerName.toLowerCase().includes((currentUser?.displayName || '').toLowerCase()) ||
-        o.phone.length > 0
-      ).slice(0, 6);
+  // Fresh real accounts see ONLY orders placed with their own email address.
+  // Demo sample orders never appear inside customer accounts.
+  const myOrders = orders.filter(
+    (o) =>
+      !o.isDemo &&
+      Boolean(o.customerEmail) &&
+      o.customerEmail!.toLowerCase() === activeEmail.toLowerCase()
+  );
 
   const memberSince = currentUser?.metadata?.creationTime
     ? new Date(currentUser.metadata.creationTime).toLocaleDateString('en-UG', {

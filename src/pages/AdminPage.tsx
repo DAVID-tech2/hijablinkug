@@ -63,10 +63,10 @@ export const AdminPage: React.FC = () => {
   const [settingsDraft, setSettingsDraft] = useState<StoreSettings>(settings);
 
   const totalRevenue = useMemo(
-    () => orders.filter((o) => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0),
+    () => orders.filter((o) => !o.isDemo && o.status !== 'cancelled').reduce((s, o) => s + o.total, 0),
     [orders]
   );
-  const pendingOrdersCount = orders.filter((o) => o.status === 'pending').length;
+  const pendingOrdersCount = orders.filter((o) => !o.isDemo && o.status === 'pending').length;
   const lowStockProducts = products.filter((p) => p.stock <= 4);
 
   const chartData = useMemo(
@@ -418,6 +418,11 @@ export const AdminPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-base">{order.id}</span>
                       <span className={statusBadge(order.status)}>{order.status}</span>
+                      {order.isDemo && (
+                        <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">
+                          Sample Demo
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs text-[#64748B]">
                       {order.customerName} • {order.phone}

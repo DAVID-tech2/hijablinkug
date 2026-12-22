@@ -107,6 +107,7 @@ export type OrderStatus = 'pending' | 'paid' | 'dispatched' | 'completed' | 'can
 export interface Order {
   id: string;
   createdAt: string;
+  customerEmail?: string;
   customerName: string;
   phone: string;
   address: string;
@@ -116,6 +117,7 @@ export interface Order {
   deliveryNote?: string;
   paymentMethod: PaymentMethod;
   transactionId?: string;
+  isDemo?: boolean;
   items: {
     productId: string;
     name: string;

@@ -45,7 +45,7 @@ import { auth, db, googleProvider, isFirebaseConfigured } from '../services/fire
 
 const STORAGE_KEYS = {
   products: 'hl_products_v4',
-  orders: 'hl_orders_v3',
+  orders: 'hl_orders_v4',
   settings: 'hl_settings_v4',
   cart: 'hl_cart_v3',
   wishlist: 'hl_wishlist_v3',

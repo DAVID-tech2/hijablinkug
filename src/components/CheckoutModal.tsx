@@ -13,6 +13,8 @@ export const CheckoutModal: React.FC = () => {
     cartSubtotal,
     settings,
     placeOrder,
+    currentUser,
+    sessionEmail,
   } = useStore();
 
   const [customerName, setCustomerName] = useState('');
@@ -48,6 +50,7 @@ export const CheckoutModal: React.FC = () => {
     const order: Order = {
       id: generateOrderId(),
       createdAt: new Date().toISOString(),
+      customerEmail: (currentUser?.email || sessionEmail || '').toLowerCase() || undefined,
       customerName: customerName.trim(),
       phone: phone.trim(),
       address:

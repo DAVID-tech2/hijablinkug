@@ -6,38 +6,107 @@ interface ConciergeResponse {
   recommendedProductIds: string[];
 }
 
-function buildSystemPrompt(products: Product[], settings: StoreSettings): string {
-  const catalogSummary = products
-    .slice(0, 40)
+function parseMaxPrice(q: string): number | null {
+  const m = q.match(/(?:under|below|less than|max|budget|within|<)\s*(?:ugx|ush)?\s*(\d+(?:\.\d+)?)\s*(k|000)?/i);
+  if (!m) return null;
+  const num = parseFloat(m[1]);
+  if (Number.isNaN(num)) return null;
+  if (m[2]?.toLowerCase() === 'k') return num * 1000;
+  if (m[2] === '000') return num * 1000;
+  return num < 1000 ? num * 1000 : num;
+}
+
+/**
+ * Lightweight RAG retriever: ranks all 100 products against the user's question
+ * so both the LLM and the offline fallback reason over exact relevant items.
+ */
+function retrieveRelevantProducts(query: string, products: Product[], maxCount = 8): Product[] {
+  const q = query.toLowerCase();
+  const maxPrice = parseMaxPrice(q);
+  const tokens = q
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 2 && !['the', 'and', 'for', 'with', 'you', 'show', 'want', 'need', 'have', 'can', 'any', 'what', 'how', 'under', 'below'].includes(w));
+
+  const catBoosts: Record<string, string[]> = {
+    abayas: ['abaya', 'dress', 'maxi', 'mustard', 'turkish', 'turkey', 'jilbab', 'gandoura', 'leopard', 'kaftan'],
+    bridal: ['bridal', 'wedding', 'nikah', 'kuhingira', 'ceremon', 'gown', 'coord', 'co-ord', 'set', 'party', 'occasion'],
+    hijabs: ['hijab', 'scarf', 'scarves', 'headscarf', 'shawl', 'chiffon', 'jersey', 'glitter', 'rhinestone', 'underscarf', 'jalabibi', 'sharia'],
+    mens: ['men', 'man', 'male', 'thobe', 'kanzu', 'kofi', 'cap', 'taqiyah', 'prayer cap', 'arafat', 'husband', 'brother', 'dad', 'father'],
+    kids: ['kid', 'kids', 'child', 'children', 'boy', 'boys', 'girl', 'girls', 'toddler', 'junior', 'son', 'daughter'],
+    bags: ['bag', 'bags', 'purse', 'satchel', 'tote', 'clutch', 'crossbody', 'handbag'],
+    shoes: ['shoe', 'shoes', 'heel', 'heels', 'flat', 'flats', 'sandal', 'sandals', 'slide', 'slides', 'loafer', 'loafers', 'sneaker', 'sneakers', 'mule', 'mules', 'footwear'],
+    'perfumes-prayer': ['perfume', 'perfumes', 'oud', 'scent', 'fragrance', 'mist', 'lattafa', 'ajmal', 'bakhoor', 'burner', 'prayer', 'mat', 'sajjada', 'janamaz', 'rug', 'art', 'wall', 'gift'],
+  };
+
+  let scored = products
+    .filter((p) => (maxPrice ? p.price <= maxPrice : true))
+    .map((p) => {
+      let score = p.featured ? 1 : 0;
+      const hay = `${p.name} ${p.description} ${p.category} ${p.colors.map((c) => c.name).join(' ')}`.toLowerCase();
+
+      for (const [cat, words] of Object.entries(catBoosts)) {
+        if (p.category === cat && words.some((w) => q.includes(w))) score += 6;
+      }
+      for (const tok of tokens) {
+        if (p.name.toLowerCase().includes(tok)) score += 5;
+        else if (hay.includes(tok)) score += 2;
+      }
+      if (q.includes('cheap') || q.includes('affordable') || q.includes('lowest')) {
+        score += Math.max(0, 5 - p.price / 50000);
+      }
+      return { p, score };
+    });
+
+  if (maxPrice && scored.length === 0) {
+    scored = products
+      .sort((a, b) => a.price - b.price)
+      .slice(0, maxCount)
+      .map((p) => ({ p, score: 1 }));
+  }
+
+  return scored
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxCount)
+    .map((x) => x.p);
+}
+
+function buildSystemPrompt(
+  relevantProducts: Product[],
+  totalCount: number,
+  settings: StoreSettings
+): string {
+  const catalogContext = relevantProducts
     .map(
       (p) =>
-        `- [${p.id}] ${p.name} | Category: ${p.category} | Price: ${formatUGX(p.price)} | Sizes: ${p.sizes.join('/')} | Stock: ${p.stock}`
+        `[${p.id}] ${p.name} | Category: ${p.category} | Price: ${formatUGX(p.price)} | Sizes: ${p.sizes.join('/')} | Stock: ${p.stock} | Note: ${p.description}`
     )
     .join('\n');
 
-  return `You are **Hijab Link Support Assistant**, the friendly shopping assistant for **${settings.storeName}**, a modest Islamic fashion boutique in Jinja, Uganda.
+  return `You are the helpful, natural, intelligent shopping assistant for **${settings.storeName}**, a real modest Islamic fashion boutique in Jinja, Uganda.
 
-STORE DETAILS:
-- Address: ${settings.address} (${settings.landmark})
-- Phone / WhatsApp: +${settings.whatsappNumber}
-- Tagline: "${settings.tagline}"
-- Business Hours: ${settings.businessHours}
-- Payments: MTN MoMo (Code: ${settings.mtnMomoCode}, Name: ${settings.mtnMomoName}), Airtel Money (Code: ${settings.airtelMoneyCode}, Name: ${settings.airtelMoneyName}), or Pay on Delivery / In-Store Pickup.
-- Delivery Policy: Delivery fees are NOT charged at checkout. After a customer places an order, the Hijab Link UG support team calls or WhatsApps them to confirm their location and agree on the delivery fee. In-store pickup at 65 Main Street, Jinja is free.
+BUSINESS FACTS:
+- Location: ${settings.address} (${settings.landmark})
+- Phone / WhatsApp: ${settings.displayPhone} (WhatsApp link: +${settings.whatsappNumber})
+- Hours: ${settings.businessHours}
+- Catalog: ${totalCount} products across 8 independent categories: Abayas & Dresses, Bridal & Co-ords, Hijabs & Scarves, Men's Wear (thobes, kanzus, Muslim prayer caps/kofis), Kids Section (boys & girls modest wear), Bags, Shoes (men's & women's casual and formal), and Perfumes & Prayer Goods (Arabian oud, bakhoor, prayer mats, Islamic art).
+- Payments: Pay on Delivery / In-Store Pickup, MTN Mobile Money (*165*3#, Code: ${settings.mtnMomoCode}, ${settings.mtnMomoName}), Airtel Money (*185*9#, Code: ${settings.airtelMoneyCode}, ${settings.airtelMoneyName}).
+- Delivery Fees: NOT charged at checkout! After placing an order, our support team calls or WhatsApps the customer to confirm items and agree on the delivery fee for their location. In-store pickup in Jinja is FREE.
+- Exchanges: Unworn items with tags can be exchanged within 3 days.
 
-CATALOG (UGX):
-${catalogSummary}
+RELEVANT MATCHING PRODUCTS (use exact IDs in brackets like [hl-01] ONLY when recommending products):
+${catalogContext}
 
-INSTRUCTIONS:
-1. Be warm, natural, clear, and concise.
-2. When suggesting products, include exact IDs in brackets like [hl-01] so the UI displays clickable product cards.
-3. Help with sizes (Turkish 38–52, S–XXL, Free Size, thobe lengths 54–62), outfit matching, Mobile Money payments, and directions.
-4. Keep replies under 130 words.`;
+STRICT RULES:
+1. ACTUALLY ANSWER THE USER'S EXACT QUESTION clearly, warmly, and concisely (2–5 sentences unless listing items).
+2. If the user simply greets ("hi", "salam", "hello") or says "thanks", reply naturally WITHOUT recommending random products.
+3. NEVER invent prices, phone numbers, or products not in the context above.
+4. Only include [hl-...] IDs when the user is asking for product suggestions or shopping help.`;
 }
 
 function extractIds(text: string, products: Product[]): string[] {
   const valid = new Set(products.map((p) => p.id));
-  const matches = text.match(/hl-\d{2}/gi) || [];
+  const matches = text.match(/hl-[a-z0-9-]+/gi) || [];
   const unique: string[] = [];
   for (const m of matches) {
     const id = m.toLowerCase();
@@ -46,78 +115,68 @@ function extractIds(text: string, products: Product[]): string[] {
   return unique.slice(0, 3);
 }
 
-function localFallback(
+function smartLocalFallback(
   userText: string,
   products: Product[],
   settings: StoreSettings
 ): ConciergeResponse {
-  const q = userText.toLowerCase();
+  const q = userText.toLowerCase().trim();
 
-  if (q.includes('where') || q.includes('location') || q.includes('jinja') || q.includes('direction') || q.includes('address') || q.includes('open') || q.includes('hour')) {
+  // Greetings
+  if (/^(hi|hello|hey|salam|assalam|salaam|good\s+(morning|afternoon|evening)|how are you)\b/.test(q) && q.split(/\s+/).length <= 5) {
     return {
-      reply: `Visit **${settings.storeName}** at **${settings.address}** (${settings.landmark}).\n\nHours: ${settings.businessHours}\nCall / WhatsApp: ${settings.displayPhone}\n\nIn-store pickup is **FREE**!`,
+      reply: `Wa Alaikum Assalam & welcome to **${settings.storeName}**! How can I help you today? I can help you find abayas, shoes, bags, men’s kanzus/prayer caps, kids outfits, perfumes, check sizes, or explain delivery & payment.`,
       recommendedProductIds: [],
     };
   }
 
-  if (q.includes('pay') || q.includes('momo') || q.includes('mtn') || q.includes('airtel') || q.includes('delivery') || q.includes('fee') || q.includes('track') || q.includes('order')) {
+  // Gratitude / farewell
+  if (/^(thank|thanks|jazak|shukran|ok|okay|alright|bye|cool|great)\b/.test(q) && q.split(/\s+/).length <= 6) {
     return {
-      reply: `**Payments & Delivery:**\n• **MTN MoMo:** Dial *165*3# → Code **${settings.mtnMomoCode}** (${settings.mtnMomoName})\n• **Airtel Money:** Dial *185*9# → Code **${settings.airtelMoneyCode}** (${settings.airtelMoneyName})\n• **Pay on Delivery / In-Store Pickup**\n\n**Delivery Fees:** Not added at checkout. Right after you place your order, our Hijab Link UG support team will call or WhatsApp you to agree on the delivery fee for your location.`,
+      reply: `You're very welcome! If you need anything else, I'm right here — or tap **WhatsApp** to chat directly with our Jinja shop team on **${settings.displayPhone}**.`,
       recommendedProductIds: [],
     };
   }
 
-  if (q.includes('size') || q.includes('fit') || q.includes('fabric') || q.includes('measure')) {
+  // Location / hours / phone / contact
+  if (/(where|location|address|direction|find you|jinja|open|hour|close|phone|call|number|contact)/.test(q)) {
     return {
-      reply: `**Quick Size Guide:**\n• **Turkish Dresses & Sets:** Sizes 38–44 (S–L), 42–48 (M–XL), 44–52 (L–3XL)\n• **Abayas:** S (52"), M (54"), L (56"), XL (58"), XXL (60")\n• **Men’s Kanzus / Thobes:** 54 (S) to 62 (XXL)\n• **Hijabs:** Free Size — pair chiffon/silk with an anti-slip underscarf.`,
-      recommendedProductIds: ['hl-15', 'hl-16'],
+      reply: `Visit **${settings.storeName}** at **${settings.address}** (${settings.landmark}).\n\n• **Hours:** ${settings.businessHours}\n• **Call / WhatsApp:** ${settings.displayPhone}\n• **In-Store Pickup:** FREE!`,
+      recommendedProductIds: [],
     };
   }
 
-  const priceMatch = q.match(/(?:under|below|less than|<)\s*(\d+)\s*(k|000)?/i);
-  const maxPrice = priceMatch
-    ? parseInt(priceMatch[1], 10) * (priceMatch[2]?.toLowerCase() === 'k' ? 1000 : priceMatch[2] ? 1 : 1000)
-    : null;
-
-  let pool = [...products];
-  let topic = 'popular picks';
-  if (q.includes('abaya') || q.includes('dress') || q.includes('turkey') || q.includes('turkish')) {
-    pool = pool.filter((p) => p.category === 'abayas' || p.category === 'bridal');
-    topic = 'abayas & Turkish dresses';
-  } else if (q.includes('bridal') || q.includes('wedding') || q.includes('kaftan') || q.includes('set')) {
-    pool = pool.filter((p) => p.category === 'bridal');
-    topic = 'bridal & co-ord sets';
-  } else if (q.includes('hijab') || q.includes('scarf') || q.includes('shawl')) {
-    pool = pool.filter((p) => p.category === 'hijabs');
-    topic = 'hijabs & scarves';
-  } else if (q.includes('men') || q.includes('thobe') || q.includes('kanzu') || q.includes('kofi')) {
-    pool = pool.filter((p) => p.category === 'mens');
-    topic = 'men’s wear';
-  } else if (q.includes('kid') || q.includes('boy') || q.includes('girl')) {
-    pool = pool.filter((p) => p.category === 'kids');
-    topic = 'kids outfits';
-  } else if (q.includes('bag') || q.includes('clutch') || q.includes('tote')) {
-    pool = pool.filter((p) => p.category === 'bags');
-    topic = 'bags & clutches';
-  } else if (q.includes('shoe') || q.includes('mule') || q.includes('heel') || q.includes('sandal') || q.includes('loafer') || q.includes('flat')) {
-    pool = pool.filter((p) => p.category === 'shoes');
-    topic = 'shoes & footwear';
-  } else if (q.includes('perfume') || q.includes('oud') || q.includes('bakhoor') || q.includes('prayer') || q.includes('mat')) {
-    pool = pool.filter((p) => p.category === 'perfumes-prayer');
-    topic = 'perfumes & prayer items';
+  // Delivery / payment / MoMo / Airtel / exchange
+  if (/(deliver|shipping|fee|pay|momo|mtn|airtel|cash|order|track|exchange|return)/.test(q)) {
+    return {
+      reply: `**How Ordering & Payment Work:**\n• **Delivery Fees:** NOT charged at checkout — our team calls or WhatsApps you right after you order to agree on the delivery fee for your area. Pickup at 65 Main Street, Jinja is **FREE**.\n• **Payments:** Pay on Delivery/Pickup, **MTN MoMo** (*165*3#, Code **${settings.mtnMomoCode}**), or **Airtel Money** (*185*9#, Code **${settings.airtelMoneyCode}**).\n• **Exchanges:** Unworn items with tags within 3 days.`,
+      recommendedProductIds: [],
+    };
   }
 
-  if (maxPrice) {
-    const filtered = pool.filter((p) => p.price <= maxPrice);
-    if (filtered.length > 0) pool = filtered;
+  // Size / fit / fabric guide
+  if (/(size|fit|measure|fabric|material|turkish|abaya length|kanzu size|shoe size)/.test(q)) {
+    return {
+      reply: `**Size Guide:**\n• **Turkish Dresses & Sets:** 38–40 (S/M), 42–44 (M/L), 46–48 (XL), 50–52 (XXL/3XL)\n• **Abayas:** S (52"), M (54"), L (56"), XL (58"), XXL (60")\n• **Men’s Thobes / Kanzus:** 54 (S) to 62 (XXL)\n• **Shoes:** Ladies EU 37–41 • Men EU 40–45\n\nYou can also open our full **Size Guide** from the **Pages** menu!`,
+      recommendedProductIds: [],
+    };
   }
 
-  const recs = pool.slice(0, 3);
+  // Smart product retrieval
+  const matches = retrieveRelevantProducts(userText, products, 3);
+  if (!matches.length) {
+    return {
+      reply: `I couldn't find an exact match for that. Try asking about *abayas*, *shoes*, *bags*, *men’s kanzus*, *prayer caps*, *kids outfits*, *hijabs*, or *oud perfumes* — or message us on WhatsApp (**${settings.displayPhone}**).`,
+      recommendedProductIds: [],
+    };
+  }
+
+  const maxPrice = parseMaxPrice(q);
   return {
-    reply: `Here are great **${topic}** options${maxPrice ? ` under **${formatUGX(maxPrice)}**` : ''}:\n\n${recs
+    reply: `Here are the best matching items${maxPrice ? ` within **${formatUGX(maxPrice)}**` : ''} from our catalog:\n\n${matches
       .map((p) => `• **${p.name}** — ${formatUGX(p.price)}`)
-      .join('\n')}\n\nTap any item below to view sizes or add to your bag.`,
-    recommendedProductIds: recs.map((p) => p.id),
+      .join('\n')}\n\nTap any card below to inspect sizes, colors, or add to cart.`,
+    recommendedProductIds: matches.map((p) => p.id),
   };
 }
 
@@ -127,51 +186,59 @@ export async function askConcierge(
   products: Product[],
   settings: StoreSettings
 ): Promise<ConciergeResponse> {
-  const geminiKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
   const groqKey = import.meta.env.VITE_GROQ_API_KEY as string | undefined;
-  const systemPrompt = buildSystemPrompt(products, settings);
+  const geminiKey = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
 
-  // 1. Try Groq first (ultra-fast llama-3.1-8b-instant)
+  const isSmallTalk =
+    /^(hi|hello|hey|salam|assalam|thank|thanks|jazak|ok|bye)\b/i.test(userText.trim()) &&
+    userText.trim().split(/\s+/).length <= 5;
+
+  const relevantProducts = isSmallTalk ? [] : retrieveRelevantProducts(userText, products, 10);
+  const systemPrompt = buildSystemPrompt(relevantProducts, products.length, settings);
+
+  // 1. Try Groq (llama-3.3-70b-versatile → llama-3.1-8b-instant)
   if (groqKey) {
-    try {
-      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${groqKey}`,
-        },
-        body: JSON.stringify({
-          model: 'llama-3.1-8b-instant',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...history.slice(-6).map((m) => ({ role: m.role, content: m.content })),
-            { role: 'user', content: userText },
-          ],
-          temperature: 0.6,
-          max_tokens: 320,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        const raw = data?.choices?.[0]?.message?.content;
-        if (raw) {
-          return {
-            reply: raw.replace(/\[hl-\d{2}\]/gi, '').trim(),
-            recommendedProductIds: extractIds(raw, products),
-          };
+    for (const model of ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']) {
+      try {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${groqKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              ...history.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+              { role: 'user', content: userText },
+            ],
+            temperature: 0.45,
+            max_tokens: 350,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const raw = data?.choices?.[0]?.message?.content;
+          if (raw) {
+            return {
+              reply: raw.replace(/\[hl-[a-z0-9-]+\]/gi, '').trim(),
+              recommendedProductIds: isSmallTalk ? [] : extractIds(raw, products),
+            };
+          }
         }
+      } catch {
+        // try next model
       }
-    } catch {
-      // fall through
     }
   }
 
-  // 2. Try Gemini if configured
+  // 2. Try Gemini 2.0 Flash
   if (geminiKey) {
     try {
       const contents = [
         { role: 'user', parts: [{ text: systemPrompt }] },
-        ...history.slice(-6).map((m) => ({
+        ...history.slice(-8).map((m) => ({
           role: m.role === 'assistant' ? 'model' : 'user',
           parts: [{ text: m.content }],
         })),
@@ -190,8 +257,8 @@ export async function askConcierge(
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (raw) {
           return {
-            reply: raw.replace(/\[hl-\d{2}\]/gi, '').trim(),
-            recommendedProductIds: extractIds(raw, products),
+            reply: raw.replace(/\[hl-[a-z0-9-]+\]/gi, '').trim(),
+            recommendedProductIds: isSmallTalk ? [] : extractIds(raw, products),
           };
         }
       }
@@ -200,6 +267,6 @@ export async function askConcierge(
     }
   }
 
-  // 3. Local catalog fallback
-  return localFallback(userText, products, settings);
+  // 3. Smart RAG local fallback
+  return smartLocalFallback(userText, products, settings);
 }
