@@ -2,6 +2,1605 @@ import type { Product } from '../types';
 
 export const SEED_PRODUCTS: Product[] = [
   {
+    "id": "hl-hero-mustard",
+    "name": "Mustard Gold Belted Modest Maxi Abaya",
+    "category": "abayas",
+    "price": 165000,
+    "compareAtPrice": 215000,
+    "description": "Stunning flowing mustard gold maxi abaya with matching waist belt and subtle beaded collar cuffs — photographed right inside Hijab Link UG, 65 Main Street, Jinja.",
+    "fabricOrNotes": "Breathable premium crepe • Flowing modest cut",
+    "image": "/images/boutique/hero-mustard-abaya.webp",
+    "gallery": [
+      "/images/boutique/hero-mustard-abaya.webp"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      {
+        "name": "Mustard Gold",
+        "hex": "#C98A1B"
+      }
+    ],
+    "stock": 8,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 38,
+    "source": "Hijab Link UG Jinja"
+  },
+  {
+    "id": "hl-101",
+    "name": "Dayfine Vegan Leather Satchel Bag",
+    "category": "bags",
+    "price": 115000,
+    "compareAtPrice": 145000,
+    "description": "Structured vegan leather satchel with polished top handle and removable shoulder strap.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/bags/bags-101.jpg",
+    "gallery": [
+      "/images/curated/bags/bags-101.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 11,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 19,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-102",
+    "name": "Everyday Chic Women’s Tote Purse",
+    "category": "bags",
+    "price": 95000,
+    "compareAtPrice": 125000,
+    "description": "Spacious daily purse crafted for work, errands, and effortless modest styling.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/bags/bags-102.jpg",
+    "gallery": [
+      "/images/curated/bags/bags-102.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 12,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 20,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-103",
+    "name": "Signature Gold-Clasp Shoulder Bag",
+    "category": "bags",
+    "price": 88000,
+    "compareAtPrice": 115000,
+    "description": "Compact structured shoulder bag with refined hardware for day-to-evening outfits.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/bags/bags-103.jpg",
+    "gallery": [
+      "/images/curated/bags/bags-103.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 13,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 21,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-104",
+    "name": "Quilted Classic Mini Crossbody Bag",
+    "category": "bags",
+    "price": 78000,
+    "compareAtPrice": 98000,
+    "description": "Lightweight quilted mini bag with adjustable strap — fits phone, keys, and essentials.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/bags/bags-104.jpg",
+    "gallery": [
+      "/images/curated/bags/bags-104.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 14,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 22,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-105",
+    "name": "Luxury Top-Handle Evening Purse",
+    "category": "bags",
+    "price": 110000,
+    "compareAtPrice": 140000,
+    "description": "Timeless structured purse ideal for Nikah, introductions, and formal dinners.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/bags/bags-105.jpg",
+    "gallery": [
+      "/images/curated/bags/bags-105.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 15,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 23,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-106",
+    "name": "Boys Eid Tailored Thobe / Kanzu",
+    "category": "kids",
+    "price": 95000,
+    "compareAtPrice": 120000,
+    "description": "Crisp ceremonial boys thobe crafted in breathable fabric for Eid and Jumuah prayers.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-106.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-106.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 16,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 24,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-107",
+    "name": "Junior Smart Arabian Kanzu Set",
+    "category": "kids",
+    "price": 115000,
+    "compareAtPrice": 145000,
+    "description": "Neat two-piece boys modest outfit with embroidered neckline finish.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-107.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-107.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 17,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 25,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-108",
+    "name": "Boys Classic Celebration Outfit",
+    "category": "kids",
+    "price": 85000,
+    "compareAtPrice": 110000,
+    "description": "Comfortable boys smart outfit built for family events and weekend wear.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-108.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-108.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 6,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 26,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-109",
+    "name": "Yemeni-Style Junior Thobe & Vest",
+    "category": "kids",
+    "price": 125000,
+    "compareAtPrice": 155000,
+    "description": "Statement junior modest ensemble with tailored drape and soft lining.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-109.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-109.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 7,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 27,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-110",
+    "name": "Girls 2-Piece Prayer Dress & Khimar",
+    "category": "kids",
+    "price": 68000,
+    "compareAtPrice": 85000,
+    "description": "Soft full-coverage girls prayer dress paired with matching pull-on khimar.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-110.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-110.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 8,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 28,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-111",
+    "name": "Toddler Modest Abaya & Hijab Set",
+    "category": "kids",
+    "price": 72000,
+    "compareAtPrice": 92000,
+    "description": "Adorable toddler abaya with matching headscarf for Eid and madrasa.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-111.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-111.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 9,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 29,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-112",
+    "name": "Girls Pink Ruffled Abaya & Khimar Set",
+    "category": "kids",
+    "price": 82000,
+    "compareAtPrice": 105000,
+    "description": "Sweet ruffled pink modest set designed for comfort and joyful movement.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-112.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-112.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 10,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 30,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-113",
+    "name": "Junior Festive Modest Gown",
+    "category": "kids",
+    "price": 88000,
+    "compareAtPrice": 115000,
+    "description": "Flowing girls occasion dress perfect for family gatherings and celebrations.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/kids/kids-113.jpg",
+    "gallery": [
+      "/images/curated/kids/kids-113.jpg"
+    ],
+    "sizes": [
+      "2-4 Yrs",
+      "5-7 Yrs",
+      "8-10 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 11,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 31,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-114",
+    "name": "Signature Moroccan Gandoura Abaya",
+    "category": "abayas",
+    "price": 165000,
+    "compareAtPrice": 210000,
+    "description": "Effortless Moroccan-inspired flowing abaya with delicate trim and breathable feel.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/abayas/abayas-114.jpg",
+    "gallery": [
+      "/images/curated/abayas/abayas-114.jpg"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 12,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 32,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-115",
+    "name": "Soft Harmony Everyday Modest Abaya",
+    "category": "abayas",
+    "price": 148000,
+    "compareAtPrice": 185000,
+    "description": "Graceful wide-sleeve modest silhouette crafted for all-day Ugandan warmth.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/abayas/abayas-115.jpg",
+    "gallery": [
+      "/images/curated/abayas/abayas-115.jpg"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 13,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 33,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-116",
+    "name": "Classic Tailored Boutiques Abaya",
+    "category": "abayas",
+    "price": 155000,
+    "compareAtPrice": 195000,
+    "description": "Clean modern abaya tailored with neat cuffs and flattering flowing hem.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/abayas/abayas-116.jpg",
+    "gallery": [
+      "/images/curated/abayas/abayas-116.jpg"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 14,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 34,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-117",
+    "name": "Elegant Layered Hijab & Dress Set",
+    "category": "abayas",
+    "price": 175000,
+    "compareAtPrice": 220000,
+    "description": "Coordinated modest abaya set ready to wear from morning errands to dinner.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/abayas/abayas-117.jpg",
+    "gallery": [
+      "/images/curated/abayas/abayas-117.jpg"
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 15,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 35,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-118",
+    "name": "Gold Glitter Plain Wrap Hijab",
+    "category": "hijabs",
+    "price": 28000,
+    "compareAtPrice": 38000,
+    "description": "Soft shimmering everyday-to-party hijab wrap with non-slip comfortable drape.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/hijabs/hijabs-118.jpg",
+    "gallery": [
+      "/images/curated/hijabs/hijabs-118.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 16,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 36,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-119",
+    "name": "Non-See-Through Bubble Chiffon Hijab",
+    "category": "hijabs",
+    "price": 25000,
+    "compareAtPrice": 35000,
+    "description": "Opaque textured chiffon headscarf that stays airy and neat without multiple layers.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/hijabs/hijabs-119.jpg",
+    "gallery": [
+      "/images/curated/hijabs/hijabs-119.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 17,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 37,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-120",
+    "name": "Rhinestone Beaded Soft Hijab Shawl",
+    "category": "hijabs",
+    "price": 35000,
+    "compareAtPrice": 48000,
+    "description": "Elegant beaded headscarf designed for weddings, Eid, and formal occasions.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/hijabs/hijabs-120.jpg",
+    "gallery": [
+      "/images/curated/hijabs/hijabs-120.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 6,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 38,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-121",
+    "name": "Lace-Trimmed Islamic Scarf & Turban",
+    "category": "hijabs",
+    "price": 32000,
+    "compareAtPrice": 42000,
+    "description": "Delicate lace-edged wrap shawl styled easily for modest coverage.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/hijabs/hijabs-121.jpg",
+    "gallery": [
+      "/images/curated/hijabs/hijabs-121.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 7,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 39,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-122",
+    "name": "Classic Everyday Soft Scarf Wrap",
+    "category": "hijabs",
+    "price": 22000,
+    "compareAtPrice": 30000,
+    "description": "Essential breathable headscarf available in boutique-favorite neutral tones.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/hijabs/hijabs-122.jpg",
+    "gallery": [
+      "/images/curated/hijabs/hijabs-122.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 8,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 40,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-123",
+    "name": "Qatari-Style Custom Fitted Thobe",
+    "category": "mens",
+    "price": 175000,
+    "compareAtPrice": 225000,
+    "description": "Sharp tailored Qatari-cut thobe featuring clean collar structure and silky cotton blend.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-123.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-123.jpg"
+    ],
+    "sizes": [
+      "54 (S)",
+      "56 (M)",
+      "58 (L)",
+      "60 (XL)",
+      "62 (XXL)"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 9,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 41,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-124",
+    "name": "Classic Cellini White Kanzu / Thobe",
+    "category": "mens",
+    "price": 185000,
+    "compareAtPrice": 235000,
+    "description": "Refined crisp white Islamic kanzu finished with subtle minimalist placket stitching.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-124.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-124.jpg"
+    ],
+    "sizes": [
+      "54 (S)",
+      "56 (M)",
+      "58 (L)",
+      "60 (XL)",
+      "62 (XXL)"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 10,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 42,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-125",
+    "name": "Gulf Luxury Embroidered Thobe",
+    "category": "mens",
+    "price": 165000,
+    "compareAtPrice": 210000,
+    "description": "Dignified Jumuah and ceremony thobe tailored for cool airflow and neat drape.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-125.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-125.jpg"
+    ],
+    "sizes": [
+      "54 (S)",
+      "56 (M)",
+      "58 (L)",
+      "60 (XL)",
+      "62 (XXL)"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 11,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 43,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-126",
+    "name": "Men’s Traditional Arafat Scarf & Kanzu Look",
+    "category": "mens",
+    "price": 45000,
+    "compareAtPrice": 60000,
+    "description": "Classic woven keffiyeh scarf crafted to pair with white, cream, or black kanzus.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-126.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-126.jpg"
+    ],
+    "sizes": [
+      "54 (S)",
+      "56 (M)",
+      "58 (L)",
+      "60 (XL)",
+      "62 (XXL)"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 12,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 44,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-127",
+    "name": "Navy Blue Embroidered Prayer Cap (Kofi)",
+    "category": "mens",
+    "price": 22000,
+    "compareAtPrice": 30000,
+    "description": "Finely stitched navy Muslim taqiyah prayer cap with breathable crown weave.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-127.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-127.jpg"
+    ],
+    "sizes": [
+      "57",
+      "58",
+      "59",
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 13,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 45,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-128",
+    "name": "Quilted Diamond White Kofi Cap",
+    "category": "mens",
+    "price": 25000,
+    "compareAtPrice": 35000,
+    "description": "Crisp white quilted diamond kufi crafted for structure and all-day prayer comfort.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-128.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-128.jpg"
+    ],
+    "sizes": [
+      "57",
+      "58",
+      "59",
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 14,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 14,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-129",
+    "name": "Classic Woven Islamic Taqiyah Cap",
+    "category": "mens",
+    "price": 18000,
+    "compareAtPrice": 25000,
+    "description": "Lightweight foldable daily prayer cap sized comfortably for men and youths.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-129.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-129.jpg"
+    ],
+    "sizes": [
+      "57",
+      "58",
+      "59",
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 15,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 15,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-130",
+    "name": "Designer Patterned Jumuah Kofi",
+    "category": "mens",
+    "price": 28000,
+    "compareAtPrice": 38000,
+    "description": "Intricately patterned embroidered cap made to complement festive thobes.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/mens/mens-130.jpg",
+    "gallery": [
+      "/images/curated/mens/mens-130.jpg"
+    ],
+    "sizes": [
+      "57",
+      "58",
+      "59",
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 16,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 16,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-131",
+    "name": "Men’s Classic Smart Leather Loafers",
+    "category": "shoes",
+    "price": 135000,
+    "compareAtPrice": 175000,
+    "description": "Versatile cushioned leather loafers suitable for Jumuah, office, and smart casual looks.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-131.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-131.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 17,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 17,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-132",
+    "name": "Men’s Modern Casual Street Sneakers",
+    "category": "shoes",
+    "price": 110000,
+    "compareAtPrice": 140000,
+    "description": "Breathable everyday casual sneakers built for comfort and clean styling.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-132.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-132.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 6,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 18,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-133",
+    "name": "Men’s Formal Ceremony Dress Shoes",
+    "category": "shoes",
+    "price": 145000,
+    "compareAtPrice": 185000,
+    "description": "Polished lace-up/slip-on dress shoes ideal for weddings, Nikah, and business wear.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-133.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-133.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 7,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 19,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-134",
+    "name": "Ladies Minimalist Flat Sandals",
+    "category": "shoes",
+    "price": 58000,
+    "compareAtPrice": 78000,
+    "description": "Soft cushioned everyday flat sandals styled effortlessly with abayas and maxi dresses.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-134.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-134.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 8,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 20,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-135",
+    "name": "Classic Ballet Flat Comfort Shoes",
+    "category": "shoes",
+    "price": 68000,
+    "compareAtPrice": 88000,
+    "description": "Flexible soft ballerina flats designed for long days of walking and work.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-135.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-135.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 9,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 21,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-136",
+    "name": "Strappy Chic Women’s Casual Sandals",
+    "category": "shoes",
+    "price": 72000,
+    "compareAtPrice": 95000,
+    "description": "Airy boutique sandals offering reliable grip and understated elegance.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-136.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-136.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 10,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 22,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-137",
+    "name": "Elegant Solid-Color Slide Sandals",
+    "category": "shoes",
+    "price": 55000,
+    "compareAtPrice": 75000,
+    "description": "Easy slip-on modest-wear slides crafted in clean neutral tones.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-137.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-137.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 11,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 23,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-138",
+    "name": "Refined Occasion Women’s Heels",
+    "category": "shoes",
+    "price": 125000,
+    "compareAtPrice": 160000,
+    "description": "Balanced heel height crafted for introductions, Nikahs, and evening events.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/shoes/shoes-138.jpg",
+    "gallery": [
+      "/images/curated/shoes/shoes-138.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 12,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 24,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-139",
+    "name": "Ajmal Oud on the Rocks EDP (100ml)",
+    "category": "perfumes-prayer",
+    "price": 145000,
+    "compareAtPrice": 185000,
+    "description": "Warm woody coffee-oud fragrance with rich Arabian depth and long-lasting sillage.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-139.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-139.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 13,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 25,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-140",
+    "name": "Khalta Maryam Luxury Perfume Mist",
+    "category": "perfumes-prayer",
+    "price": 75000,
+    "compareAtPrice": 95000,
+    "description": "Captivating long-lasting modest body mist with floral-amber elegance.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-140.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-140.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 14,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 26,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-141",
+    "name": "Oud Santal Arabian Reserve EDP",
+    "category": "perfumes-prayer",
+    "price": 165000,
+    "compareAtPrice": 210000,
+    "description": "Smooth sandalwood and oud signature blend crafted in a gift-ready bottle.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-141.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-141.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 15,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 27,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-142",
+    "name": "Noir Gold Men’s Luxury Perfume",
+    "category": "perfumes-prayer",
+    "price": 135000,
+    "compareAtPrice": 170000,
+    "description": "Bold charismatic black-and-gold bottled fragrance ideal for gifting and Jumuah.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-142.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-142.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 16,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 28,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-143",
+    "name": "CEO Man Gold Edition EDP (100ml)",
+    "category": "perfumes-prayer",
+    "price": 120000,
+    "compareAtPrice": 155000,
+    "description": "Refined citrus-woody luxury scent presented in a minimalist gold bottle.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-143.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-143.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 17,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 29,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-144",
+    "name": "Soft Chenille Foldable Prayer Rug (Sajjada)",
+    "category": "perfumes-prayer",
+    "price": 65000,
+    "compareAtPrice": 85000,
+    "description": "Lightweight plush chenille prayer mat that folds neatly for home or travel.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-144.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-144.jpg"
+    ],
+    "sizes": [
+      "70x115cm"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 6,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 30,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-145",
+    "name": "Luxury Velvet Embroidered Janamaz",
+    "category": "perfumes-prayer",
+    "price": 85000,
+    "compareAtPrice": 110000,
+    "description": "Thick padded velvet prayer mat with classic Islamic arch detailing.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-145.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-145.jpg"
+    ],
+    "sizes": [
+      "70x115cm"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 7,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 31,
+    "source": "Hijab Link UG Curated"
+  },
+  {
+    "id": "hl-146",
+    "name": "Premium Gift-Ready Prayer Mat",
+    "category": "perfumes-prayer",
+    "price": 78000,
+    "compareAtPrice": 98000,
+    "description": "Soft durable sajjada crafted for daily Salah comfort or thoughtful gifting.",
+    "fabricOrNotes": "Curated Hijab Link UG boutique quality",
+    "image": "/images/curated/perfumes-prayer/perfumes-prayer-146.jpg",
+    "gallery": [
+      "/images/curated/perfumes-prayer/perfumes-prayer-146.jpg"
+    ],
+    "sizes": [
+      "70x115cm"
+    ],
+    "colors": [
+      {
+        "name": "Boutique Classic",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Warm Neutral",
+        "hex": "#C9A227"
+      }
+    ],
+    "stock": 8,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 32,
+    "source": "Hijab Link UG Curated"
+  },
+  {
     "id": "hl-01",
     "name": "Belted Leopard Turkish Modest Dress",
     "category": "abayas",
