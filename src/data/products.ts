@@ -3,31 +3,30 @@ import type { Product } from '../types';
 export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-01",
-    "name": "Elite Black Sharia Abaya",
+    "name": "Belted Leopard Turkish Modest Dress",
     "category": "abayas",
     "price": 165000,
-    "compareAtPrice": 265000,
+    "compareAtPrice": 210000,
     "description": "Call/WhatsApp to order. Original. \n +. A one trusted link \nDelivery in Whole Uganda. Kings shop",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/elite-black-abaya.jpg",
+    "image": "/images/boutique/look-02.jpg",
     "gallery": [
-      "/images/products/abayas/elite-black-abaya.jpg"
+      "/images/boutique/look-02.jpg"
     ],
     "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL",
-      "XXL"
+      "42",
+      "44",
+      "46",
+      "48"
     ],
     "colors": [
       {
-        "name": "Obsidian Black",
-        "hex": "#0F0F0F"
+        "name": "Leopard Black",
+        "hex": "#2A211C"
       },
       {
-        "name": "Charcoal",
-        "hex": "#333333"
+        "name": "Classic Black",
+        "hex": "#0F172A"
       }
     ],
     "stock": 3,
@@ -39,17 +38,18 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-02",
-    "name": "Classic Flowing Black Abaya",
+    "name": "Pleated-Sleeve Pearl Detail Abaya",
     "category": "abayas",
-    "price": 145000,
+    "price": 155000,
     "compareAtPrice": 195000,
     "description": "Call/WhatsApp to order. Original. \n +. A one trusted link \nDelivery in Whole Uganda. Kings shop",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/fashionable-black-abaya.jpg",
+    "image": "/images/boutique/look-07.jpg",
     "gallery": [
-      "/images/products/abayas/fashionable-black-abaya.jpg"
+      "/images/boutique/look-07.jpg"
     ],
     "sizes": [
+      "S",
       "M",
       "L",
       "XL",
@@ -57,12 +57,12 @@ export const SEED_PRODUCTS: Product[] = [
     ],
     "colors": [
       {
-        "name": "Jet Black",
-        "hex": "#111111"
+        "name": "Warm Taupe",
+        "hex": "#7C7369"
       },
       {
-        "name": "Midnight Navy",
-        "hex": "#1B2A4A"
+        "name": "Black",
+        "hex": "#0F172A"
       }
     ],
     "stock": 9,
@@ -74,30 +74,31 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-03",
-    "name": "Zara Free-Flow Kaftan Dress",
+    "name": "Terracotta Patchwork Pattern Abaya",
     "category": "abayas",
-    "price": 65000,
-    "compareAtPrice": 85000,
+    "price": 145000,
+    "compareAtPrice": 185000,
     "description": "They are loose fitting kaftan or abaya dress featuring wide sleeves and a round neckline.They are...",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/zara-free-kaftan.jpg",
+    "image": "/images/boutique/look-10.jpg",
     "gallery": [
-      "/images/products/abayas/zara-free-kaftan.jpg"
+      "/images/boutique/look-10.jpg"
     ],
     "sizes": [
-      "Free Size",
-      "M",
-      "L",
-      "XL"
+      "44",
+      "46",
+      "48",
+      "50",
+      "52"
     ],
     "colors": [
       {
-        "name": "Warm Beige",
-        "hex": "#CBB89D"
+        "name": "Terracotta",
+        "hex": "#9A4B31"
       },
       {
-        "name": "Olive Sage",
-        "hex": "#6B705C"
+        "name": "Cocoa",
+        "hex": "#5C4033"
       }
     ],
     "stock": 10,
@@ -109,30 +110,26 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-04",
-    "name": "Ammah Modest Maxi Dress — Blue",
+    "name": "Chevron Belted Turkish Maxi Dress",
     "category": "abayas",
-    "price": 185000,
-    "compareAtPrice": 215000,
+    "price": 160000,
+    "compareAtPrice": 200000,
     "description": "Thoughtfully draped for effortless modesty and breathable Ugandan weather. Tailored with clean finishing, generous flow, and timeless boutique sophistication suitable for Jumuah, work, or evening gatherings.",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/ammah-blue-dress.jpg",
+    "image": "/images/boutique/look-17.jpg",
     "gallery": [
-      "/images/products/abayas/ammah-blue-dress.jpg"
+      "/images/boutique/look-17.jpg"
     ],
     "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
+      "38",
+      "40",
+      "42",
+      "44"
     ],
     "colors": [
       {
-        "name": "Royal Blue",
-        "hex": "#2C4B7E"
-      },
-      {
-        "name": "Sky Slate",
-        "hex": "#6B8FB8"
+        "name": "Black & Cream",
+        "hex": "#1E293B"
       }
     ],
     "stock": 11,
@@ -144,14 +141,14 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-05",
-    "name": "Embodied Tailored Abaya Dress",
+    "name": "Boutique Signature Modest Abaya",
     "category": "abayas",
     "price": 150000,
     "description": "Thoughtfully draped for effortless modesty and breathable Ugandan weather. Tailored with clean finishing, generous flow, and timeless boutique sophistication suitable for Jumuah, work, or evening gatherings.",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/embodied-dress.jpg",
+    "image": "/images/boutique/look-01.jpg",
     "gallery": [
-      "/images/products/abayas/embodied-dress.jpg"
+      "/images/boutique/look-01.jpg"
     ],
     "sizes": [
       "S",
@@ -174,18 +171,19 @@ export const SEED_PRODUCTS: Product[] = [
     "isNew": false,
     "rating": 4.8,
     "reviewsCount": 15,
-    "source": "Kampala / Jinja, Uganda"
+    "source": "Kampala / Jinja, Uganda",
+    "compareAtPrice": 185000
   },
   {
     "id": "hl-06",
-    "name": "LalaTunic Crisp White Midi Shirt",
+    "name": "Elegant Everyday Hijab Dress",
     "category": "abayas",
-    "price": 150000,
+    "price": 135000,
     "description": "Thoughtfully draped for effortless modesty and breathable Ugandan weather. Tailored with clean finishing, generous flow, and timeless boutique sophistication suitable for Jumuah, work, or evening gatherings.",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/lalatunic-white.jpg",
+    "image": "/images/boutique/look-04.jpg",
     "gallery": [
-      "/images/products/abayas/lalatunic-white.jpg"
+      "/images/boutique/look-04.jpg"
     ],
     "sizes": [
       "S",
@@ -204,19 +202,20 @@ export const SEED_PRODUCTS: Product[] = [
     "isNew": true,
     "rating": 4.6,
     "reviewsCount": 28,
-    "source": "Kampala / Jinja, Uganda"
+    "source": "Kampala / Jinja, Uganda",
+    "compareAtPrice": 170000
   },
   {
     "id": "hl-07",
-    "name": "LalaTunic Mustard Gold Midi Shirt",
+    "name": "Classic Tailored Turkish Abaya",
     "category": "abayas",
-    "price": 150000,
-    "compareAtPrice": 175000,
+    "price": 148000,
+    "compareAtPrice": 180000,
     "description": "Thoughtfully draped for effortless modesty and breathable Ugandan weather. Tailored with clean finishing, generous flow, and timeless boutique sophistication suitable for Jumuah, work, or evening gatherings.",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/lalatunic-mustard.jpg",
+    "image": "/images/boutique/look-09.jpg",
     "gallery": [
-      "/images/products/abayas/lalatunic-mustard.jpg"
+      "/images/boutique/look-09.jpg"
     ],
     "sizes": [
       "S",
@@ -243,15 +242,15 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-08",
-    "name": "Lala Everyday Modest Dress",
+    "name": "Soft Drape Daily Modest Dress",
     "category": "abayas",
-    "price": 45000,
-    "compareAtPrice": 60000,
+    "price": 125000,
+    "compareAtPrice": 155000,
     "description": "Thoughtfully draped for effortless modesty and breathable Ugandan weather. Tailored with clean finishing, generous flow, and timeless boutique sophistication suitable for Jumuah, work, or evening gatherings.",
     "fabricOrNotes": "Premium breathable crepe / nidha blend • Gentle hand wash",
-    "image": "/images/products/abayas/lala-dress.jpg",
+    "image": "/images/boutique/look-15.jpg",
     "gallery": [
-      "/images/products/abayas/lala-dress.jpg"
+      "/images/boutique/look-15.jpg"
     ],
     "sizes": [
       "S",
@@ -279,15 +278,15 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-09",
-    "name": "Joude Ceremonial Beaded Abaya",
+    "name": "Ceremonial Patterned Boutique Abaya",
     "category": "bridal",
-    "price": 250000,
-    "compareAtPrice": 320000,
+    "price": 215000,
+    "compareAtPrice": 270000,
     "description": "All types of muslims dresses available",
     "fabricOrNotes": "Embellished luxury satin-crepe • Dry clean or steam",
-    "image": "/images/products/bridal/joude-muslim-dress.jpg",
+    "image": "/images/boutique/look-13.jpg",
     "gallery": [
-      "/images/products/bridal/joude-muslim-dress.jpg"
+      "/images/boutique/look-13.jpg"
     ],
     "sizes": [
       "S",
@@ -315,15 +314,15 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-10",
-    "name": "Royal Long Occasion Kaftan",
+    "name": "Royal Occasion Long Kaftan",
     "category": "bridal",
-    "price": 160000,
-    "compareAtPrice": 210000,
+    "price": 185000,
+    "compareAtPrice": 235000,
     "description": "Ladies elegant long kaftans available in different colors and sizes\nNana 14m",
     "fabricOrNotes": "Embellished luxury satin-crepe • Dry clean or steam",
-    "image": "/images/products/bridal/elegant-long-kaftan.jpg",
+    "image": "/images/boutique/look-16.jpg",
     "gallery": [
-      "/images/products/bridal/elegant-long-kaftan.jpg"
+      "/images/boutique/look-16.jpg"
     ],
     "sizes": [
       "M",
@@ -350,14 +349,14 @@ export const SEED_PRODUCTS: Product[] = [
   },
   {
     "id": "hl-11",
-    "name": "Embroidered Festive Kaftan",
+    "name": "Festive Embroidered Modest Dress",
     "category": "bridal",
-    "price": 150000,
+    "price": 175000,
     "description": "Comfortable long kaftan dress for ladies with different colors rash",
     "fabricOrNotes": "Embellished luxury satin-crepe • Dry clean or steam",
-    "image": "/images/products/bridal/unique-kaftan.jpg",
+    "image": "/images/boutique/look-08.jpg",
     "gallery": [
-      "/images/products/bridal/unique-kaftan.jpg"
+      "/images/boutique/look-08.jpg"
     ],
     "sizes": [
       "Free Size",
@@ -380,30 +379,31 @@ export const SEED_PRODUCTS: Product[] = [
     "isNew": true,
     "rating": 4.6,
     "reviewsCount": 45,
-    "source": "Central Division"
+    "source": "Central Division",
+    "compareAtPrice": 220000
   },
   {
     "id": "hl-12",
-    "name": "Ivory Cream Modest Evening Gown",
+    "name": "Ivory & Burgundy Floral Tunic Set",
     "category": "bridal",
-    "price": 280000,
-    "compareAtPrice": 355000,
+    "price": 195000,
+    "compareAtPrice": 245000,
     "description": "Prom dresses at Fpbridals. We are located at Kitintale next to uedcl. Call us on078*********",
     "fabricOrNotes": "Embellished luxury satin-crepe • Dry clean or steam",
-    "image": "/images/products/bridal/cream-evening-gown.jpg",
+    "image": "/images/boutique/look-12.jpg",
     "gallery": [
-      "/images/products/bridal/cream-evening-gown.jpg"
+      "/images/boutique/look-12.jpg"
     ],
     "sizes": [
-      "S",
-      "M",
-      "L",
-      "XL"
+      "42",
+      "44",
+      "46",
+      "48"
     ],
     "colors": [
       {
-        "name": "Ivory Cream",
-        "hex": "#F5EFE0"
+        "name": "Ivory Burgundy",
+        "hex": "#7F1D1D"
       }
     ],
     "stock": 19,

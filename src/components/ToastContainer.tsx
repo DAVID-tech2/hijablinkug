@@ -7,15 +7,15 @@ export const ToastContainer: React.FC = () => {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-24 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none">
+    <div className="fixed top-24 right-4 z-[70] flex flex-col gap-2 max-w-xs w-full pointer-events-none">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto glass-dark text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs font-medium animate-fade-up"
+          className="pointer-events-auto bg-[#0F172A] text-white px-4 py-3 rounded-xl shadow-xl border-l-4 border-[#0EA5E9] flex items-center gap-2.5 text-xs font-medium animate-fade-up"
         >
-          {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#E5B80B] shrink-0" />}
-          {t.type === 'info' && <Info className="w-4 h-4 text-[#D4AF37] shrink-0" />}
-          {t.type === 'error' && <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />}
+          {t.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#38BDF8] shrink-0" />}
+          {t.type === 'info' && <Info className="w-4 h-4 text-sky-300 shrink-0" />}
+          {t.type === 'error' && <AlertCircle className="w-4 h-4 text-[#DC2626] shrink-0" />}
           <span>{t.title}</span>
         </div>
       ))}

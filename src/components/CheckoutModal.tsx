@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2, Smartphone, Truck, MessageCircle, ShieldCheck } from 'lucide-react';
+import { X, CheckCircle2, Smartphone, Truck, MessageCircle, PhoneCall } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { buildWhatsAppLink, formatUGX, generateOrderId } from '../lib/format';
 import type { Order, PaymentMethod } from '../types';
@@ -10,9 +10,7 @@ export const CheckoutModal: React.FC = () => {
     setCheckoutOpen,
     cart,
     deliveryMethod,
-    deliveryFee,
     cartSubtotal,
-    cartTotal,
     settings,
     placeOrder,
   } = useStore();
@@ -21,7 +19,7 @@ export const CheckoutModal: React.FC = () => {
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('mtn_momo');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('pay_on_delivery');
   const [transactionId, setTransactionId] = useState('');
   const [error, setError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
@@ -39,11 +37,11 @@ export const CheckoutModal: React.FC = () => {
     e.preventDefault();
     setError('');
     if (!customerName.trim() || !phone.trim() || (deliveryMethod !== 'jinja_pickup' && !address.trim())) {
-      setError('Please fill in your name, phone number, and delivery address/landmark.');
+      setError('Please enter your name, phone number, and delivery location.');
       return;
     }
     if ((paymentMethod === 'mtn_momo' || paymentMethod === 'airtel_money') && !transactionId.trim()) {
-      setError('Please enter your Mobile Money Transaction ID so we can verify your payment.');
+      setError('Please enter your Mobile Money Transaction ID.');
       return;
     }
     setSubmitting(true);
@@ -58,7 +56,11 @@ export const CheckoutModal: React.FC = () => {
           : address.trim(),
       notes: notes.trim() || undefined,
       deliveryMethod,
-      deliveryFee,
+      deliveryFee: 0,
+      deliveryNote:
+        deliveryMethod === 'jinja_pickup'
+          ? 'Free in-store pickup'
+          : 'To be agreed with Hijab Link UG support team',
       paymentMethod,
       transactionId: paymentMethod === 'pay_on_delivery' ? undefined : transactionId.trim(),
       items: cart.map((i) => ({
@@ -71,7 +73,7 @@ export const CheckoutModal: React.FC = () => {
         quantity: i.quantity,
       })),
       subtotal: cartSubtotal,
-      total: cartTotal,
+      total: cartSubtotal,
       status: 'pending',
     };
     await placeOrder(order);
@@ -92,67 +94,78 @@ export const CheckoutModal: React.FC = () => {
         : order.paymentMethod === 'airtel_money'
         ? `Airtel Money (TxID: ${order.transactionId})`
         : 'Pay on Delivery / In-Store Pickup';
-    return `Assalamu Alaikum *${settings.storeName}*! 🛍️\n\n*NEW ORDER RECEIPT*\nOrder ID: *${order.id}*\nCustomer: ${order.customerName}\nPhone: ${order.phone}\nDelivery: ${order.address}\nPayment: ${payLabel}\n\n*Items:*\n${lines}\n\nSubtotal: ${formatUGX(order.subtotal)}\nDelivery: ${order.deliveryFee === 0 ? 'FREE' : formatUGX(order.deliveryFee)}\n*TOTAL: ${formatUGX(order.total)}*${order.notes ? `\nNotes: ${order.notes}` : ''}`;
+    return `Assalamu Alaikum *${settings.storeName}*!\n\n*NEW ORDER*\nOrder ID: *${order.id}*\nCustomer: ${order.customerName}\nPhone: ${order.phone}\nLocation: ${order.address}\nPayment: ${payLabel}\n\n*Items:*\n${lines}\n\n*Items Total: ${formatUGX(order.subtotal)}*\nDelivery Fee: ${order.deliveryNote}${order.notes ? `\nNotes: ${order.notes}` : ''}`;
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0F0F0F]/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0F172A]/65 backdrop-blur-xs"
       onClick={close}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white rounded-3xl border border-[#EAE6DF] shadow-2xl p-6 sm:p-8 animate-fade-up"
+        className="relative w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white rounded-2xl border border-[#E2E8F0] shadow-2xl p-6 sm:p-7 animate-fade-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={close}
           aria-label="Close checkout"
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#FAF9F6] hover:bg-[#0F0F0F] hover:text-white flex items-center justify-center transition cursor-pointer"
+          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F1F5F9] hover:bg-[#0F172A] hover:text-white flex items-center justify-center transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {confirmedOrder ? (
-          <div className="text-center py-6 space-y-5">
+          <div className="text-center py-5 space-y-5">
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
               <CheckCircle2 className="w-9 h-9 text-emerald-600" />
             </div>
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A227]">
-                JazakAllah Khair for Shopping With Us
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0284C7]">
+                Order Received
               </span>
-              <h2 className="font-display text-3xl font-semibold text-[#0F0F0F] mt-1">
-                Order Confirmed!
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-1">
+                Thank You, {confirmedOrder.customerName}!
               </h2>
-              <p className="text-sm text-[#6B645A] mt-2">
-                Order ID: <strong className="text-[#0F0F0F]">{confirmedOrder.id}</strong>
+              <p className="text-sm text-[#64748B] mt-2">
+                Order ID: <strong className="text-[#0F172A]">{confirmedOrder.id}</strong>
               </p>
             </div>
 
-            <div className="max-w-md mx-auto bg-[#FAF9F6] rounded-2xl border border-[#EAE6DF] p-4 text-left text-xs space-y-1.5">
+            <div className="max-w-md mx-auto bg-sky-50 border border-sky-200 rounded-xl p-3.5 text-xs text-[#0369A1] flex items-start gap-2.5 text-left">
+              <PhoneCall className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                Our Hijab Link UG support team will call or WhatsApp you on{' '}
+                <strong>{confirmedOrder.phone}</strong> shortly to confirm your items and agree on the delivery fee.
+              </span>
+            </div>
+
+            <div className="max-w-md mx-auto bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] p-4 text-left text-xs space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[#6B645A]">Customer</span>
-                <span className="font-semibold">{confirmedOrder.customerName}</span>
+                <span className="text-[#64748B]">Location</span>
+                <span className="font-semibold text-right max-w-[65%]">{confirmedOrder.address}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#6B645A]">Delivery</span>
-                <span className="font-semibold text-right max-w-[60%]">{confirmedOrder.address}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B645A]">Payment</span>
+                <span className="text-[#64748B]">Payment</span>
                 <span className="font-semibold uppercase">
-                  {confirmedOrder.paymentMethod.replace('_', ' ')}
-                  {confirmedOrder.transactionId ? ` (${confirmedOrder.transactionId})` : ''}
+                  {confirmedOrder.paymentMethod.replace(/_/g, ' ')}
                 </span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-[#EAE6DF] text-sm font-bold">
-                <span>Total Amount</span>
-                <span>{formatUGX(confirmedOrder.total)}</span>
+              <div className="flex justify-between">
+                <span className="text-[#64748B]">Delivery Fee</span>
+                <span className="font-semibold text-[#0284C7]">
+                  {confirmedOrder.deliveryMethod === 'jinja_pickup'
+                    ? 'FREE (Pickup)'
+                    : 'Agreed via call'}
+                </span>
+              </div>
+              <div className="flex justify-between pt-2 border-t border-[#E2E8F0] text-sm font-bold">
+                <span>Items Total</span>
+                <span>{formatUGX(confirmedOrder.subtotal)}</span>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href={buildWhatsAppLink(
                   settings.whatsappNumber,
@@ -160,40 +173,45 @@ export const CheckoutModal: React.FC = () => {
                 )}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1FB859] text-white text-sm font-semibold shadow-sm transition"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#25D366] hover:bg-[#1FB859] text-white text-sm font-bold transition"
               >
                 <MessageCircle className="w-5 h-5" />
-                Send Order Receipt via WhatsApp ({settings.displayPhone})
+                Send Receipt via WhatsApp
               </a>
               <button
                 type="button"
                 onClick={close}
-                className="px-6 py-3.5 rounded-xl border border-[#EAE6DF] hover:border-[#0F0F0F] text-sm font-semibold cursor-pointer"
+                className="px-6 py-3 rounded-lg border border-[#E2E8F0] hover:border-[#0284C7] text-sm font-semibold cursor-pointer"
               >
                 Continue Shopping
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C9A227]">
-                Localized Uganda Checkout
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0284C7]">
+                Quick Order Checkout
               </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F0F0F]">
-                Complete Your Order
-              </h2>
+              <h2 className="text-2xl font-extrabold text-[#0F172A]">Complete Your Order</h2>
+            </div>
+
+            <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-[#0369A1] flex items-start gap-2">
+              <PhoneCall className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                <strong>Note on Delivery:</strong> Delivery fees are not charged here. After placing your order, our team will call you to agree on the delivery fee for your location.
+              </span>
             </div>
 
             {error && (
-              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-[#DC2626]">
                 {error}
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#4B453E] mb-1">
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
                   Full Name *
                 </label>
                 <input
@@ -202,11 +220,11 @@ export const CheckoutModal: React.FC = () => {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g. Amina Nabirye"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE6DF] focus:border-[#C9A227] focus:outline-none text-sm bg-[#FAF9F6]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#CBD5E1] focus:border-[#0284C7] focus:outline-none text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#4B453E] mb-1">
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
                   Phone / WhatsApp Number *
                 </label>
                 <input
@@ -215,144 +233,133 @@ export const CheckoutModal: React.FC = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="e.g. 0705 566 928"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE6DF] focus:border-[#C9A227] focus:outline-none text-sm bg-[#FAF9F6]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#CBD5E1] focus:border-[#0284C7] focus:outline-none text-sm"
                 />
               </div>
             </div>
 
             {deliveryMethod !== 'jinja_pickup' && (
               <div>
-                <label className="block text-xs font-semibold text-[#4B453E] mb-1">
-                  Delivery Address / Hostel / Landmark *
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  Delivery Town / Area / Landmark *
                 </label>
                 <input
                   type="text"
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="e.g. Mpumudde Estate, near Jinja SSS"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#EAE6DF] focus:border-[#C9A227] focus:outline-none text-sm bg-[#FAF9F6]"
+                  placeholder="e.g. Mpumudde Estate, Jinja or Ntinda, Kampala"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-[#CBD5E1] focus:border-[#0284C7] focus:outline-none text-sm"
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-[#4B453E] mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Order Notes (Optional)
               </label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Preferred delivery time, gift note, matching hijab pins..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#EAE6DF] focus:border-[#C9A227] focus:outline-none text-sm bg-[#FAF9F6]"
+                placeholder="Preferred color note, time to call you, gift note..."
+                className="w-full px-3.5 py-2 rounded-lg border border-[#CBD5E1] focus:border-[#0284C7] focus:outline-none text-sm"
               />
             </div>
 
-            {/* Payment Methods */}
-            <div className="space-y-3">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#6B645A]">
-                Select Payment Method
+            {/* Payment Method */}
+            <div className="space-y-2.5">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#475569]">
+                Payment Method
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('pay_on_delivery')}
+                  className={`p-3 rounded-lg border text-left transition cursor-pointer ${
+                    paymentMethod === 'pay_on_delivery'
+                      ? 'border-[#0284C7] bg-sky-50 ring-1 ring-[#0284C7]'
+                      : 'border-[#E2E8F0] hover:border-[#0EA5E9]'
+                  }`}
+                >
+                  <Truck className="w-4 h-4 text-[#0284C7] mb-1" />
+                  <div className="text-xs font-bold text-[#0F172A]">Pay on Delivery</div>
+                  <div className="text-[10px] text-[#64748B]">Or Shop 65 Pickup</div>
+                </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('mtn_momo')}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                  className={`p-3 rounded-lg border text-left transition cursor-pointer ${
                     paymentMethod === 'mtn_momo'
-                      ? 'border-[#E5B80B] bg-[#FFCC00]/15 ring-1 ring-[#E5B80B]'
-                      : 'border-[#EAE6DF] hover:border-[#C9A227]'
+                      ? 'border-amber-500 bg-amber-50 ring-1 ring-amber-400'
+                      : 'border-[#E2E8F0] hover:border-amber-300'
                   }`}
                 >
-                  <Smartphone className="w-4 h-4 text-[#B8911F] mb-1" />
-                  <div className="text-xs font-bold text-[#0F0F0F]">MTN MoMo</div>
-                  <div className="text-[10px] text-[#6B645A]">Dial *165*3#</div>
+                  <Smartphone className="w-4 h-4 text-amber-600 mb-1" />
+                  <div className="text-xs font-bold text-[#0F172A]">MTN MoMo</div>
+                  <div className="text-[10px] text-[#64748B]">Dial *165*3#</div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPaymentMethod('airtel_money')}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                  className={`p-3 rounded-lg border text-left transition cursor-pointer ${
                     paymentMethod === 'airtel_money'
-                      ? 'border-red-500 bg-red-50 ring-1 ring-red-400'
-                      : 'border-[#EAE6DF] hover:border-red-300'
+                      ? 'border-[#DC2626] bg-red-50 ring-1 ring-[#DC2626]'
+                      : 'border-[#E2E8F0] hover:border-red-300'
                   }`}
                 >
-                  <Smartphone className="w-4 h-4 text-red-600 mb-1" />
-                  <div className="text-xs font-bold text-[#0F0F0F]">Airtel Money</div>
-                  <div className="text-[10px] text-[#6B645A]">Dial *185*9#</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPaymentMethod('pay_on_delivery')}
-                  className={`p-3 rounded-xl border text-left transition cursor-pointer ${
-                    paymentMethod === 'pay_on_delivery'
-                      ? 'border-[#0F0F0F] bg-[#0F0F0F] text-white'
-                      : 'border-[#EAE6DF] hover:border-[#0F0F0F]'
-                  }`}
-                >
-                  <Truck className="w-4 h-4 text-[#C9A227] mb-1" />
-                  <div className="text-xs font-bold">Pay on Delivery</div>
-                  <div
-                    className={`text-[10px] ${
-                      paymentMethod === 'pay_on_delivery' ? 'text-white/75' : 'text-[#6B645A]'
-                    }`}
-                  >
-                    Or Shop 65 Pickup
-                  </div>
+                  <Smartphone className="w-4 h-4 text-[#DC2626] mb-1" />
+                  <div className="text-xs font-bold text-[#0F172A]">Airtel Money</div>
+                  <div className="text-[10px] text-[#64748B]">Dial *185*9#</div>
                 </button>
               </div>
 
               {(paymentMethod === 'mtn_momo' || paymentMethod === 'airtel_money') && (
-                <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] space-y-3">
-                  <div className="text-xs leading-relaxed text-[#3F3A33]">
+                <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2.5">
+                  <div className="text-xs text-[#334155]">
                     {paymentMethod === 'mtn_momo' ? (
                       <>
-                        Dial <strong>*165*3#</strong> → Enter Merchant Code{' '}
-                        <strong className="text-[#0F0F0F] bg-[#E5B80B]/25 px-1.5 py-0.5 rounded">
+                        Dial <strong>*165*3#</strong> → Code{' '}
+                        <strong className="bg-amber-100 px-1.5 py-0.5 rounded">
                           {settings.mtnMomoCode}
                         </strong>{' '}
-                        ({settings.mtnMomoName}) → Amount <strong>{formatUGX(cartTotal)}</strong>.
+                        ({settings.mtnMomoName}) → Amount <strong>{formatUGX(cartSubtotal)}</strong>.
                       </>
                     ) : (
                       <>
-                        Dial <strong>*185*9#</strong> → Enter Merchant Code{' '}
-                        <strong className="text-[#0F0F0F] bg-red-100 px-1.5 py-0.5 rounded">
+                        Dial <strong>*185*9#</strong> → Code{' '}
+                        <strong className="bg-red-100 px-1.5 py-0.5 rounded">
                           {settings.airtelMoneyCode}
                         </strong>{' '}
-                        ({settings.airtelMoneyName}) → Amount <strong>{formatUGX(cartTotal)}</strong>.
+                        ({settings.airtelMoneyName}) → Amount <strong>{formatUGX(cartSubtotal)}</strong>.
                       </>
                     )}
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-semibold text-[#4B453E] mb-1">
-                      Paste Transaction ID / Reference *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={transactionId}
-                      onChange={(e) => setTransactionId(e.target.value)}
-                      placeholder="e.g. MTN26122284192A"
-                      className="w-full px-3 py-2 rounded-xl border border-[#EAE6DF] bg-white text-sm focus:border-[#C9A227] focus:outline-none"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={transactionId}
+                    onChange={(e) => setTransactionId(e.target.value)}
+                    placeholder="Enter Transaction ID / Reference"
+                    className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] bg-white text-sm focus:border-[#0284C7] focus:outline-none"
+                  />
                 </div>
               )}
             </div>
 
-            {/* Summary */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#EAE6DF]">
+            <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]">
               <div>
-                <div className="text-xs text-[#6B645A]">Total Payable ({cart.length} items)</div>
-                <div className="text-xl font-bold text-[#0F0F0F]">{formatUGX(cartTotal)}</div>
+                <div className="text-xs text-[#64748B]">Items Total ({cart.length} items)</div>
+                <div className="text-xl font-extrabold text-[#0F172A]">
+                  {formatUGX(cartSubtotal)}
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#0F0F0F] hover:bg-[#C9A227] hover:text-[#0F0F0F] text-white text-sm font-semibold transition cursor-pointer"
+                className="px-7 py-3 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-bold transition cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-[#E5B80B]" />
-                {submitting ? 'Placing Order...' : 'Confirm Order'}
+                {submitting ? 'Placing Order...' : 'Place Order'}
               </button>
             </div>
           </form>

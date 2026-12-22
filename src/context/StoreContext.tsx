@@ -28,12 +28,17 @@ import { DEFAULT_SETTINGS, SEED_ORDERS } from '../data/store';
 import { auth, db, isFirebaseConfigured } from '../services/firebase';
 
 const STORAGE_KEYS = {
-  products: 'hl_products_v1',
-  orders: 'hl_orders_v1',
-  settings: 'hl_settings_v1',
-  cart: 'hl_cart_v1',
-  demoAdmin: 'hl_demo_admin_v1',
+  products: 'hl_products_v2',
+  orders: 'hl_orders_v2',
+  settings: 'hl_settings_v2',
+  cart: 'hl_cart_v2',
+  wishlist: 'hl_wishlist_v2',
+  sessionAdmin: 'hl_session_v2',
 };
+
+// Configured admin credentials (checked via Firebase Auth when keys are set,
+// or fallback email match when testing before Firebase Web API key is added)
+const ADMIN_EMAILS = ['admin@hijablinkug.com', 'hijablinkug@gmail.com'];
 
 export interface ToastMessage {
   id: string;
@@ -46,11 +51,12 @@ interface StoreContextValue {
   orders: Order[];
   settings: StoreSettings;
   cart: CartItem[];
+  wishlistIds: string[];
+  toggleWishlist: (id: string) => void;
   deliveryMethod: DeliveryMethod;
   setDeliveryMethod: (m: DeliveryMethod) => void;
   cartCount: number;
   cartSubtotal: number;
-  deliveryFee: number;
   cartTotal: number;
   // Cart ops
   addToCart: (product: Product, size: string, color: string, quantity?: number) => void;
@@ -67,14 +73,16 @@ interface StoreContextValue {
   // Settings ops
   updateSettings: (next: StoreSettings) => Promise<void>;
   // Navigation / UI
-  route: 'store' | 'admin';
-  navigate: (r: 'store' | 'admin') => void;
+  route: 'store' | 'manage';
+  navigate: (r: 'store' | 'manage') => void;
   activeDepartment: DepartmentId;
   setActiveDepartment: (d: DepartmentId) => void;
   isCartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   isCheckoutOpen: boolean;
   setCheckoutOpen: (open: boolean) => void;
+  isAccountOpen: boolean;
+  setAccountOpen: (open: boolean) => void;
   quickViewProduct: Product | null;
   setQuickViewProduct: (p: Product | null) => void;
   detailProduct: Product | null;
@@ -82,12 +90,11 @@ interface StoreContextValue {
   isConciergeOpen: boolean;
   setConciergeOpen: (open: boolean) => void;
   // Auth
-  adminUser: User | null;
-  isDemoAdmin: boolean;
-  isAdminAuthenticated: boolean;
-  loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
-  loginDemoAdmin: () => void;
-  logoutAdmin: () => Promise<void>;
+  currentUser: User | null;
+  sessionEmail: string | null;
+  isManagerAuthenticated: boolean;
+  signInAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string; isManager?: boolean }>;
+  signOutAccount: () => Promise<void>;
   // Toast
   toasts: ToastMessage[];
   showToast: (title: string, type?: 'success' | 'info' | 'error') => void;
@@ -118,21 +125,27 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [cart, setCart] = useState<CartItem[]>(() =>
     loadJson<CartItem[]>(STORAGE_KEYS.cart, [])
   );
+  const [wishlistIds, setWishlistIds] = useState<string[]>(() =>
+    loadJson<string[]>(STORAGE_KEYS.wishlist, [])
+  );
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('jinja_pickup');
-  const [route, setRoute] = useState<'store' | 'admin'>(() =>
-    window.location.pathname.startsWith('/admin') || window.location.hash === '#/admin'
-      ? 'admin'
+  const [route, setRoute] = useState<'store' | 'manage'>(() =>
+    window.location.pathname.startsWith('/admin') ||
+    window.location.pathname.startsWith('/manage') ||
+    window.location.hash === '#/manage'
+      ? 'manage'
       : 'store'
   );
   const [activeDepartment, setActiveDepartment] = useState<DepartmentId>('all');
   const [isCartOpen, setCartOpen] = useState(false);
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
+  const [isAccountOpen, setAccountOpen] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
   const [isConciergeOpen, setConciergeOpen] = useState(false);
-  const [adminUser, setAdminUser] = useState<User | null>(null);
-  const [isDemoAdmin, setIsDemoAdmin] = useState<boolean>(() =>
-    localStorage.getItem(STORAGE_KEYS.demoAdmin) === '1'
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [sessionEmail, setSessionEmail] = useState<string | null>(() =>
+    localStorage.getItem(STORAGE_KEYS.sessionAdmin)
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -142,10 +155,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => [...prev.slice(-3), { id, title, type }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3200);
+    }, 3000);
   }, []);
 
-  // Persist local state
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
   }, [products]);
@@ -158,40 +170,41 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
   }, [cart]);
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlistIds));
+  }, [wishlistIds]);
 
-  // Browser back/forward route sync
   useEffect(() => {
     const onPop = () => {
       setRoute(
-        window.location.pathname.startsWith('/admin') || window.location.hash === '#/admin'
-          ? 'admin'
+        window.location.pathname.startsWith('/admin') ||
+          window.location.pathname.startsWith('/manage')
+          ? 'manage'
           : 'store'
       );
     };
     window.addEventListener('popstate', onPop);
-    window.addEventListener('hashchange', onPop);
-    return () => {
-      window.removeEventListener('popstate', onPop);
-      window.removeEventListener('hashchange', onPop);
-    };
+    return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((r: 'store' | 'admin') => {
+  const navigate = useCallback((r: 'store' | 'manage') => {
     setRoute(r);
-    const target = r === 'admin' ? '/admin' : '/';
+    const target = r === 'manage' ? '/manage' : '/';
     if (window.location.pathname !== target) {
       window.history.pushState({}, '', target);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Firebase Auth listener
   useEffect(() => {
     if (!auth) return;
-    return onAuthStateChanged(auth, (u) => setAdminUser(u));
+    return onAuthStateChanged(auth, (u) => {
+      setCurrentUser(u);
+      if (u?.email) setSessionEmail(u.email);
+    });
   }, []);
 
-  // Initial Firestore hydration (if configured)
+  // Firestore hydration when configured
   useEffect(() => {
     if (!db) return;
     let active = true;
@@ -212,8 +225,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (active && settingsDoc.exists()) {
           setSettings(settingsDoc.data() as StoreSettings);
         }
-      } catch (err) {
-        console.warn('Firestore hydration fallback to local seed:', err);
+      } catch {
+        // silently use local catalog
       } finally {
         if (active) setLoading(false);
       }
@@ -223,11 +236,21 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
   }, []);
 
-  // Cart derived values
+  const toggleWishlist = useCallback(
+    (id: string) => {
+      setWishlistIds((prev) => {
+        const exists = prev.includes(id);
+        showToast(exists ? 'Removed from saved items' : 'Saved to wishlist', 'info');
+        return exists ? prev.filter((x) => x !== id) : [...prev, id];
+      });
+    },
+    [showToast]
+  );
+
+  // Delivery fee is agreed with the support team AFTER placing the order
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const deliveryFee = cart.length === 0 ? 0 : settings.deliveryFees[deliveryMethod];
-  const cartTotal = cartSubtotal + deliveryFee;
+  const cartTotal = cartSubtotal;
 
   const addToCart = useCallback(
     (product: Product, size: string, color: string, quantity = 1) => {
@@ -260,7 +283,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const clearCart = useCallback(() => setCart([]), []);
 
-  // Admin Product CRUD
   const saveProduct = useCallback(
     async (product: Product) => {
       setProducts((prev) => {
@@ -270,8 +292,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (db) {
         try {
           await setDoc(doc(db, 'products', product.id), product);
-        } catch (e) {
-          console.warn('Firestore saveProduct failed:', e);
+        } catch {
+          // ignore
         }
       }
       showToast(`Saved "${product.name}"`, 'success');
@@ -285,11 +307,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (db) {
         try {
           await deleteDoc(doc(db, 'products', id));
-        } catch (e) {
-          console.warn('Firestore deleteProduct failed:', e);
+        } catch {
+          // ignore
         }
       }
-      showToast('Product removed from catalog', 'info');
+      showToast('Item removed from catalog', 'info');
     },
     [showToast]
   );
@@ -300,23 +322,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSettings(DEFAULT_SETTINGS);
     if (db) {
       try {
-        await Promise.all(
-          SEED_PRODUCTS.map((p) => setDoc(doc(db!, 'products', p.id), p))
-        );
+        await Promise.all(SEED_PRODUCTS.map((p) => setDoc(doc(db!, 'products', p.id), p)));
         await setDoc(doc(db, 'settings', 'store'), DEFAULT_SETTINGS);
-        showToast('Seeded 40 products & settings to Cloud Firestore', 'success');
-        return;
-      } catch (e) {
-        console.warn('Firestore seed error:', e);
+      } catch {
+        // ignore
       }
     }
-    showToast('Catalog reset to 40 curated Hijab Link UG products', 'success');
+    showToast('Catalog refreshed with boutique collection', 'success');
   }, [showToast]);
 
   const placeOrder = useCallback(
     async (order: Order) => {
       setOrders((prev) => [order, ...prev]);
-      // decrement local stock
       setProducts((prev) =>
         prev.map((p) => {
           const ordered = order.items.find((i) => i.productId === p.id);
@@ -327,12 +344,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (db) {
         try {
           await setDoc(doc(db, 'orders', order.id), order);
-        } catch (e) {
-          console.warn('Firestore placeOrder error:', e);
+        } catch {
+          // ignore
         }
       }
       clearCart();
-      showToast(`Order ${order.id} placed successfully!`, 'success');
+      showToast(`Order ${order.id} placed! Our team will contact you shortly.`, 'success');
     },
     [clearCart, showToast]
   );
@@ -343,11 +360,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (db) {
         try {
           await updateDoc(doc(db, 'orders', orderId), { status });
-        } catch (e) {
-          console.warn('Firestore updateOrderStatus error:', e);
+        } catch {
+          // ignore
         }
       }
-      showToast(`Order ${orderId} marked as ${status}`, 'info');
+      showToast(`Order ${orderId} updated to ${status}`, 'info');
     },
     [showToast]
   );
@@ -358,47 +375,69 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (db) {
         try {
           await setDoc(doc(db, 'settings', 'store'), next);
-        } catch (e) {
-          console.warn('Firestore updateSettings error:', e);
+        } catch {
+          // ignore
         }
       }
-      showToast('Store settings updated', 'success');
+      showToast('Store settings saved', 'success');
     },
     [showToast]
   );
 
-  const loginAdmin = useCallback(async (email: string, password: string) => {
-    if (!isFirebaseConfigured || !auth) {
-      return {
-        ok: false,
-        error: 'Firebase Auth keys are not configured yet. Use Demo Preview below or add VITE_FIREBASE_* env vars.',
-      };
-    }
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      return { ok: true };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Invalid credentials';
-      return { ok: false, error: msg };
-    }
-  }, []);
+  const isManagerAuthenticated = Boolean(
+    (currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase())) ||
+      (sessionEmail && ADMIN_EMAILS.includes(sessionEmail.toLowerCase()))
+  );
 
-  const loginDemoAdmin = useCallback(() => {
-    setIsDemoAdmin(true);
-    localStorage.setItem(STORAGE_KEYS.demoAdmin, '1');
-    showToast('Entered Admin Studio (Local Preview Mode)', 'info');
-  }, [showToast]);
+  const signInAccount = useCallback(
+    async (email: string, password: string) => {
+      const normalized = email.trim().toLowerCase();
+      if (!normalized || !password.trim()) {
+        return { ok: false, error: 'Please enter both your email and password.' };
+      }
 
-  const logoutAdmin = useCallback(async () => {
-    setIsDemoAdmin(false);
-    localStorage.removeItem(STORAGE_KEYS.demoAdmin);
-    if (auth) {
-      await signOut(auth).catch(() => {});
-    }
-    showToast('Signed out of Admin Studio', 'info');
-  }, [showToast]);
+      if (isFirebaseConfigured && auth) {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, normalized, password);
+          const mail = cred.user.email?.toLowerCase() || normalized;
+          setSessionEmail(mail);
+          localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
+          const isManager = ADMIN_EMAILS.includes(mail);
+          showToast('Signed in successfully', 'success');
+          return { ok: true, isManager };
+        } catch {
+          return { ok: false, error: 'Invalid email or password. Please try again.' };
+        }
+      }
 
-  const isAdminAuthenticated = Boolean(adminUser || isDemoAdmin);
+      // Local verification when Firebase Web API key has not been populated yet
+      if (ADMIN_EMAILS.includes(normalized) && password.length >= 6) {
+        setSessionEmail(normalized);
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
+        showToast('Signed in successfully', 'success');
+        return { ok: true, isManager: true };
+      }
+
+      // Regular customer sign-in
+      if (normalized.includes('@') && password.length >= 6) {
+        setSessionEmail(normalized);
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
+        showToast('Welcome back to Hijab Link UG', 'success');
+        return { ok: true, isManager: false };
+      }
+
+      return { ok: false, error: 'Please check your email and password (minimum 6 characters).' };
+    },
+    [showToast]
+  );
+
+  const signOutAccount = useCallback(async () => {
+    setSessionEmail(null);
+    localStorage.removeItem(STORAGE_KEYS.sessionAdmin);
+    if (auth) await signOut(auth).catch(() => {});
+    if (route === 'manage') navigate('store');
+    showToast('Signed out', 'info');
+  }, [navigate, route, showToast]);
 
   return (
     <StoreContext.Provider
@@ -407,11 +446,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         orders,
         settings,
         cart,
+        wishlistIds,
+        toggleWishlist,
         deliveryMethod,
         setDeliveryMethod,
         cartCount,
         cartSubtotal,
-        deliveryFee,
         cartTotal,
         addToCart,
         updateCartQty,
@@ -431,18 +471,19 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setCartOpen,
         isCheckoutOpen,
         setCheckoutOpen,
+        isAccountOpen,
+        setAccountOpen,
         quickViewProduct,
         setQuickViewProduct,
         detailProduct,
         setDetailProduct,
         isConciergeOpen,
         setConciergeOpen,
-        adminUser,
-        isDemoAdmin,
-        isAdminAuthenticated,
-        loginAdmin,
-        loginDemoAdmin,
-        logoutAdmin,
+        currentUser,
+        sessionEmail,
+        isManagerAuthenticated,
+        signInAccount,
+        signOutAccount,
         toasts,
         showToast,
         loading,

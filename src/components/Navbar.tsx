@@ -1,27 +1,38 @@
 import React, { useState, useEffect } from 'react';
-import { ShoppingBag, Search, Menu, X, ShieldCheck, MapPin } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, User, MapPin, Heart } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { useStore } from '../context/StoreContext';
 
 export const Navbar: React.FC = () => {
-  const { settings, cartCount, setCartOpen, navigate, route, setActiveDepartment } = useStore();
+  const {
+    settings,
+    cartCount,
+    wishlistIds,
+    setCartOpen,
+    setAccountOpen,
+    navigate,
+    route,
+    setActiveDepartment,
+  } = useStore();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 16);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const jumpToShop = (dept: 'all' | 'abayas' | 'bridal' | 'hijabs' | 'mens' | 'perfumes-prayer') => {
+  const jumpToShop = (
+    dept: 'all' | 'abayas' | 'bridal' | 'hijabs' | 'mens' | 'kids' | 'bags-shoes' | 'perfumes-prayer'
+  ) => {
     setMobileMenu(false);
     setActiveDepartment(dept);
     if (route !== 'store') {
       navigate('store');
       setTimeout(() => {
         document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+      }, 100);
     } else {
       document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -29,13 +40,10 @@ export const Navbar: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Announcement Bar */}
-      <div className="bg-[#0F0F0F] text-[#FAF9F6] text-[11px] sm:text-xs py-2 px-4 border-b border-[#C9A227]/30">
+      {/* Top Announcement Bar — Sky Blue */}
+      <div className="bg-[#0284C7] text-white text-[11px] sm:text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
-          <div className="truncate font-medium tracking-wide">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E5B80B] mr-2 align-middle" />
-            {settings.announcementText}
-          </div>
+          <div className="truncate font-medium">{settings.announcementText}</div>
           <a
             href="#visit-store"
             onClick={(e) => {
@@ -45,7 +53,7 @@ export const Navbar: React.FC = () => {
                 document.getElementById('visit-store')?.scrollIntoView({ behavior: 'smooth' });
               }, 80);
             }}
-            className="hidden md:inline-flex items-center gap-1.5 text-[#D4AF37] hover:text-[#E5B80B] shrink-0 transition"
+            className="hidden md:inline-flex items-center gap-1 text-white/95 hover:text-white font-semibold shrink-0"
           >
             <MapPin className="w-3.5 h-3.5" />
             <span>65 Main St, Jinja</span>
@@ -53,101 +61,102 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Nav */}
+      {/* Main White Navigation Bar */}
       <nav
-        className={`transition-all duration-300 border-b ${
-          scrolled
-            ? 'bg-white/90 backdrop-blur-md border-[#EAE6DF] shadow-sm'
-            : 'bg-[#FAF9F6]/95 border-[#EAE6DF]/70'
+        className={`bg-white border-b border-[#E2E8F0] transition-shadow ${
+          scrolled ? 'shadow-md' : 'shadow-xs'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate('store')}
-            className="text-left focus:outline-none cursor-pointer"
+            className="text-left focus:outline-none cursor-pointer shrink-0"
           >
             <BrandLogo size={42} />
           </button>
 
-          {/* Desktop Links */}
-          <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#2A2622]">
-            <button
-              type="button"
-              onClick={() => jumpToShop('all')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Shop All
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToShop('abayas')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Abayas
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToShop('bridal')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Bridal
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToShop('hijabs')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Hijabs
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToShop('mens')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Men’s
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToShop('perfumes-prayer')}
-              className="hover:text-[#C9A227] transition cursor-pointer"
-            >
-              Oud & Prayer
-            </button>
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center gap-6 text-sm font-semibold text-[#334155]">
+            {[
+              { id: 'all', label: 'All Items' },
+              { id: 'abayas', label: 'Abayas' },
+              { id: 'bridal', label: 'Bridal & Sets' },
+              { id: 'hijabs', label: 'Hijabs' },
+              { id: 'mens', label: "Men's Wear" },
+              { id: 'kids', label: 'Kids' },
+              { id: 'bags-shoes', label: 'Bags & Shoes' },
+              { id: 'perfumes-prayer', label: 'Perfumes & Prayer' },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() =>
+                  jumpToShop(
+                    item.id as
+                      | 'all'
+                      | 'abayas'
+                      | 'bridal'
+                      | 'hijabs'
+                      | 'mens'
+                      | 'kids'
+                      | 'bags-shoes'
+                      | 'perfumes-prayer'
+                  )
+                }
+                className="hover:text-[#0284C7] transition cursor-pointer whitespace-nowrap"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Action Icons */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => jumpToShop('all')}
-              aria-label="Search catalog"
-              className="p-2.5 rounded-full hover:bg-[#EAE6DF]/60 text-[#0F0F0F] transition cursor-pointer"
+              aria-label="Search products"
+              className="p-2 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition cursor-pointer"
             >
               <Search className="w-5 h-5" />
             </button>
 
             <button
               type="button"
-              onClick={() => navigate(route === 'admin' ? 'store' : 'admin')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#EAE6DF] hover:border-[#C9A227] text-xs font-semibold tracking-wide text-[#0F0F0F] bg-white transition cursor-pointer"
-              title="Open Boutique Admin Studio"
+              onClick={() => setAccountOpen(true)}
+              aria-label="Wishlist"
+              className="hidden sm:inline-flex relative p-2 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition cursor-pointer"
             >
-              <ShieldCheck className="w-4 h-4 text-[#C9A227]" />
-              {route === 'admin' ? 'Storefront' : 'Admin'}
+              <Heart className="w-5 h-5" />
+              {wishlistIds.length > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center">
+                  {wishlistIds.length}
+                </span>
+              )}
             </button>
 
+            {/* Account Icon (no admin wording anywhere!) */}
+            <button
+              type="button"
+              onClick={() => setAccountOpen(true)}
+              aria-label="Account"
+              title="Account"
+              className="p-2 rounded-full hover:bg-[#F1F5F9] text-[#334155] transition cursor-pointer"
+            >
+              <User className="w-5 h-5" />
+            </button>
+
+            {/* Cart Button */}
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full bg-[#0F0F0F] text-white hover:bg-[#23201D] transition shadow-sm cursor-pointer"
-              aria-label="Open shopping bag"
+              className="relative inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white transition cursor-pointer"
+              aria-label="Open cart"
             >
-              <ShoppingBag className="w-4 h-4 text-[#E5B80B]" />
-              <span className="hidden sm:inline text-xs font-semibold tracking-wider uppercase">
-                Bag
-              </span>
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#E5B80B] text-[#0F0F0F] text-[11px] font-bold">
+              <ShoppingBag className="w-4 h-4" />
+              <span className="hidden sm:inline text-xs font-bold">Cart</span>
+              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#DC2626] text-white text-[11px] font-bold">
                 {cartCount}
               </span>
             </button>
@@ -155,7 +164,7 @@ export const Navbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenu((v) => !v)}
-              className="lg:hidden p-2 rounded-full hover:bg-[#EAE6DF]/60 text-[#0F0F0F] cursor-pointer"
+              className="lg:hidden p-2 rounded-full hover:bg-[#F1F5F9] text-[#0F172A] cursor-pointer"
               aria-label="Toggle menu"
             >
               {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -163,15 +172,17 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Mobile Drawer Menu */}
+        {/* Mobile Menu */}
         {mobileMenu && (
-          <div className="lg:hidden bg-white border-t border-[#EAE6DF] px-5 py-4 space-y-3 shadow-lg">
+          <div className="lg:hidden bg-white border-t border-[#E2E8F0] px-5 py-3 space-y-1 shadow-lg">
             {[
-              { id: 'all', label: 'Shop All Departments' },
+              { id: 'all', label: 'All Departments' },
               { id: 'abayas', label: 'Abayas & Dresses' },
-              { id: 'bridal', label: 'Bridal & Ceremonial' },
+              { id: 'bridal', label: 'Bridal & Co-ords' },
               { id: 'hijabs', label: 'Hijabs & Scarves' },
               { id: 'mens', label: "Men's Islamic Wear" },
+              { id: 'kids', label: 'Kids Section' },
+              { id: 'bags-shoes', label: 'Bags & Footwear' },
               { id: 'perfumes-prayer', label: 'Perfumes & Prayer Goods' },
             ].map((item) => (
               <button
@@ -179,25 +190,22 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() =>
                   jumpToShop(
-                    item.id as 'all' | 'abayas' | 'bridal' | 'hijabs' | 'mens' | 'perfumes-prayer'
+                    item.id as
+                      | 'all'
+                      | 'abayas'
+                      | 'bridal'
+                      | 'hijabs'
+                      | 'mens'
+                      | 'kids'
+                      | 'bags-shoes'
+                      | 'perfumes-prayer'
                   )
                 }
-                className="block w-full text-left py-2 text-sm font-medium text-[#0F0F0F] border-b border-[#FAF9F6] last:border-0"
+                className="block w-full text-left py-2.5 text-sm font-medium text-[#0F172A] border-b border-[#F1F5F9] last:border-0"
               >
                 {item.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenu(false);
-                navigate(route === 'admin' ? 'store' : 'admin');
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-full bg-[#FAF9F6] border border-[#C9A227]/60 text-xs font-semibold text-[#0F0F0F]"
-            >
-              <ShieldCheck className="w-4 h-4 text-[#C9A227]" />
-              {route === 'admin' ? 'Back to Storefront' : 'Open Admin Studio'}
-            </button>
           </div>
         )}
       </nav>

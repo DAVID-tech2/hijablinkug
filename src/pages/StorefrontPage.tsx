@@ -1,31 +1,61 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   MapPin,
   Search,
   SlidersHorizontal,
   ShieldCheck,
-  Truck,
-  Sparkles,
+  PhoneCall,
   Smartphone,
   Clock,
   Phone,
   MessageCircle,
+  Flame,
+  Sparkles,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { CATEGORIES } from '../data/store';
+import { CATEGORIES, HERO_SLIDES } from '../data/store';
 import { ProductCard } from '../components/ProductCard';
-import { buildWhatsAppLink, formatUGX } from '../lib/format';
+import { buildWhatsAppLink, discountPercent, formatUGX } from '../lib/format';
 import type { DepartmentId } from '../types';
 
 export const StorefrontPage: React.FC = () => {
-  const { products, settings, activeDepartment, setActiveDepartment, setConciergeOpen } = useStore();
+  const {
+    products,
+    settings,
+    activeDepartment,
+    setActiveDepartment,
+    setDetailProduct,
+    setConciergeOpen,
+  } = useStore();
 
+  const [slideIdx, setSlideIdx] = useState(0);
   const [search, setSearch] = useState('');
   const [maxPrice, setMaxPrice] = useState(350000);
   const [sizeFilter, setSizeFilter] = useState('all');
   const [sortBy, setSortBy] = useState<'featured' | 'price_asc' | 'price_desc' | 'newest'>('featured');
   const [showFilters, setShowFilters] = useState(false);
+
+  // Auto-slide hero every 3 seconds
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const currentSlide = HERO_SLIDES[slideIdx];
+  const slideOff = discountPercent(currentSlide.price, currentSlide.compareAt);
+
+  const dealProducts = useMemo(
+    () =>
+      products
+        .filter((p) => p.compareAtPrice && p.compareAtPrice > p.price)
+        .slice(0, 8),
+    [products]
+  );
 
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -33,11 +63,16 @@ export const StorefrontPage: React.FC = () => {
       .filter((p) => {
         if (activeDepartment !== 'all' && p.category !== activeDepartment) return false;
         if (p.price > maxPrice) return false;
-        if (sizeFilter !== 'all' && !p.sizes.some((s) => s.toLowerCase().includes(sizeFilter.toLowerCase()))) {
+        if (
+          sizeFilter !== 'all' &&
+          !p.sizes.some((s) => s.toLowerCase().includes(sizeFilter.toLowerCase()))
+        ) {
           return false;
         }
         if (q) {
-          const hay = `${p.name} ${p.category} ${p.description} ${p.colors.map((c) => c.name).join(' ')}`.toLowerCase();
+          const hay = `${p.name} ${p.category} ${p.description} ${p.colors
+            .map((c) => c.name)
+            .join(' ')}`.toLowerCase();
           return hay.includes(q);
         }
         return true;
@@ -55,189 +90,315 @@ export const StorefrontPage: React.FC = () => {
     document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  return (
-    <main className="min-h-screen">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#0F0F0F] min-h-[540px] sm:min-h-[620px] flex items-center">
-        <img
-          src="/images/hero-banner.jpg"
-          alt="Hijab Link UG Luxury Modest Collection"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0F0F0F]/92 via-[#0F0F0F]/65 to-[#0F0F0F]/20" />
+  const openSlideProduct = () => {
+    const found = products.find((p) => p.id === currentSlide.productId);
+    if (found) setDetailProduct(found);
+    else scrollToShop('abayas');
+  };
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 w-full">
-          <div className="max-w-2xl space-y-6 animate-fade-up">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-[#C9A227]/50 text-[#E5B80B] text-[11px] font-semibold uppercase tracking-[0.22em]">
-              <Sparkles className="w-3.5 h-3.5" />
-              Jinja’s Premier Modest Boutique
+  return (
+    <main className="min-h-screen bg-[#F4F7FA]">
+      {/* 1. MODERN 5-SLIDE SPLIT HERO CAROUSEL (3-SECOND AUTO-ADVANCE) */}
+      <section className="bg-gradient-to-br from-[#0284C7] via-[#0EA5E9] to-[#38BDF8] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+          <div className="bg-white text-[#0F172A] rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[430px] sm:min-h-[480px]">
+            {/* Left Content */}
+            <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5 order-2 lg:order-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#DC2626] text-white text-xs font-bold">
+                  {currentSlide.badge}
+                </span>
+                {slideOff && (
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-[#0284C7] text-xs font-bold">
+                    Save {slideOff}%
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-2.5">
+                <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#0F172A] leading-tight">
+                  {currentSlide.title}
+                </h1>
+                <p className="text-sm sm:text-base text-[#475569] max-w-xl leading-relaxed">
+                  {currentSlide.subtitle}
+                </p>
+              </div>
+
+              <div className="flex items-baseline gap-3">
+                <span className="text-2xl sm:text-3xl font-extrabold text-[#DC2626]">
+                  {formatUGX(currentSlide.price)}
+                </span>
+                <span className="text-sm text-[#94A3B8] line-through font-medium">
+                  {formatUGX(currentSlide.compareAt)}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={openSlideProduct}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+                >
+                  <span>Shop This Look</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollToShop('all')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border-2 border-[#E2E8F0] hover:border-[#0284C7] text-[#0F172A] text-sm font-bold transition cursor-pointer"
+                >
+                  Browse All ({products.length})
+                </button>
+              </div>
+
+              {/* Slide Dots */}
+              <div className="flex items-center gap-2 pt-2">
+                {HERO_SLIDES.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSlideIdx(idx)}
+                    aria-label={`View slide ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all cursor-pointer ${
+                      idx === slideIdx ? 'w-8 bg-[#DC2626]' : 'w-2 bg-[#CBD5E1] hover:bg-[#0EA5E9]'
+                    }`}
+                  />
+                ))}
+                <span className="ml-auto text-xs font-semibold text-[#64748B]">
+                  {slideIdx + 1} / {HERO_SLIDES.length}
+                </span>
+              </div>
             </div>
 
-            <h1 className="font-display text-4xl sm:text-6xl font-semibold text-white leading-[1.08] tracking-tight">
-              Modest Dressing,{' '}
-              <span className="italic gold-text">Trendy Styles</span>
-            </h1>
+            {/* Right Real Boutique Photo Showcase */}
+            <div className="lg:col-span-5 relative bg-[#F1F5F9] min-h-[320px] sm:min-h-[380px] lg:min-h-full order-1 lg:order-2 overflow-hidden">
+              {HERO_SLIDES.map((s, idx) => (
+                <img
+                  key={s.id}
+                  src={s.image}
+                  alt={s.title}
+                  className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-700 ${
+                    idx === slideIdx ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
+                />
+              ))}
 
-            <p className="text-base sm:text-lg text-[#E4DFD6] leading-relaxed max-w-xl">
-              Your best hijab plug in Uganda. Discover luxury abayas, bridal kaftans, Turkish silk hijabs, men’s Gulf thobes, Arabian oud perfumes, and prayer essentials curated at{' '}
-              <strong className="text-white">65 Main Street, Jinja</strong>.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              {/* Prev / Next Arrows */}
               <button
                 type="button"
-                onClick={() => scrollToShop('all')}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full gold-gradient text-[#0F0F0F] text-sm font-bold tracking-wide shadow-lg hover:brightness-105 transition cursor-pointer"
+                onClick={() =>
+                  setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
+                }
+                aria-label="Previous slide"
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#0F172A] shadow-md flex items-center justify-center cursor-pointer"
               >
-                <span>Shop Collection</span>
-                <ArrowRight className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
-              <a
-                href="#visit-store"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white text-sm font-semibold transition"
+              <button
+                type="button"
+                onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+                aria-label="Next slide"
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-[#0F172A] shadow-md flex items-center justify-center cursor-pointer"
               >
-                <MapPin className="w-4 h-4 text-[#E5B80B]" />
-                Visit Jinja Store
-              </a>
+                <ChevronRight className="w-5 h-5" />
+              </button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TRUST STRIP */}
-      <section className="bg-white border-b border-[#EAE6DF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
+      {/* 2. TRUST / SERVICE STRIP */}
+      <section className="bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs sm:text-sm">
           {[
-            { icon: MapPin, title: 'Free Jinja Pickup', sub: '65 Main St, Opp. Nabirye City House' },
-            { icon: Truck, title: 'Nationwide Delivery', sub: 'Same-day Jinja & Kampala courier' },
-            { icon: Smartphone, title: 'MoMo & Airtel Money', sub: 'Plus Pay on Delivery option' },
-            { icon: ShieldCheck, title: 'Curated Luxury', sub: '40+ authentic boutique pieces' },
+            { icon: MapPin, title: 'Free Jinja Pickup', sub: '65 Main St, Opp. Nabirye House' },
+            { icon: PhoneCall, title: 'Agreed Delivery Fees', sub: 'Support calls you after ordering' },
+            { icon: Smartphone, title: 'Easy Payments', sub: 'Pay on Delivery, MoMo & Airtel' },
+            { icon: ShieldCheck, title: 'Trusted Boutique', sub: 'Original quality in Jinja & UG' },
           ].map((item) => (
             <div key={item.title} className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#FAF9F6] border border-[#EAE6DF] flex items-center justify-center shrink-0">
-                <item.icon className="w-4 h-4 text-[#C9A227]" />
+              <div className="w-10 h-10 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center shrink-0">
+                <item.icon className="w-4 h-4" />
               </div>
               <div>
-                <div className="font-semibold text-[#0F0F0F]">{item.title}</div>
-                <div className="text-[11px] text-[#7D766A]">{item.sub}</div>
+                <div className="font-bold text-[#0F172A]">{item.title}</div>
+                <div className="text-[11px] text-[#64748B]">{item.sub}</div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 3. DEPARTMENT SHOWCASE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      {/* 3. TOP DEALS STRIP (Jumia-inspired Red Header Bar) */}
+      {dealProducts.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+            <div className="bg-[#DC2626] text-white px-5 py-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 font-bold text-sm sm:text-base">
+                <Flame className="w-5 h-5" />
+                <span>Hot Boutique Deals</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => scrollToShop('all')}
+                className="text-xs font-bold hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                See All <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            <div className="p-4 flex gap-3.5 overflow-x-auto no-scrollbar">
+              {dealProducts.map((p) => {
+                const off = discountPercent(p.price, p.compareAtPrice);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setDetailProduct(p)}
+                    className="w-40 sm:w-44 shrink-0 text-left bg-white rounded-xl border border-[#E2E8F0] hover:border-[#0284C7] overflow-hidden transition cursor-pointer"
+                  >
+                    <div className="relative aspect-[4/5] bg-[#F1F5F9]">
+                      <img
+                        src={p.image}
+                        alt={p.name}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top"
+                      />
+                      {off && (
+                        <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-bold">
+                          -{off}%
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-2.5">
+                      <div className="text-xs font-semibold text-[#0F172A] line-clamp-1">
+                        {p.name}
+                      </div>
+                      <div className="text-sm font-extrabold text-[#0F172A] mt-0.5">
+                        {formatUGX(p.price)}
+                      </div>
+                      {p.compareAtPrice && (
+                        <div className="text-[11px] text-[#94A3B8] line-through">
+                          {formatUGX(p.compareAtPrice)}
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4. SHOP BY DEPARTMENT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="flex items-end justify-between gap-4 mb-5">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A227]">
-              Shop By Department
-            </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F0F0F] mt-1">
-              Every Corner of Our Boutique
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+              Shop by Department
             </h2>
+            <p className="text-xs sm:text-sm text-[#64748B]">
+              Browse every section inside Hijab Link UG
+            </p>
           </div>
           <button
             type="button"
             onClick={() => scrollToShop('all')}
-            className="text-xs font-semibold uppercase tracking-wider text-[#0F0F0F] hover:text-[#C9A227] inline-flex items-center gap-1 cursor-pointer"
+            className="text-xs font-bold text-[#0284C7] hover:underline inline-flex items-center gap-1 cursor-pointer"
           >
-            View All {products.length} Items <ArrowRight className="w-3.5 h-3.5" />
+            View All <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"
               onClick={() => scrollToShop(cat.id)}
-              className="group relative aspect-[4/5] rounded-2xl overflow-hidden text-left border border-[#EAE6DF] hover:border-[#C9A227] transition-all cursor-pointer"
+              className="group relative aspect-[4/5] rounded-xl overflow-hidden text-left border border-[#E2E8F0] hover:border-[#0284C7] transition cursor-pointer bg-white shadow-xs"
             >
               <img
                 src={cat.image}
                 alt={cat.title}
                 loading="lazy"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0F0F0F]/85 via-[#0F0F0F]/25 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/20 to-transparent" />
               {cat.badge && (
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#E5B80B] text-[#0F0F0F] text-[10px] font-bold uppercase tracking-wider">
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#DC2626] text-white text-[10px] font-bold uppercase">
                   {cat.badge}
                 </span>
               )}
-              <div className="absolute inset-x-4 bottom-4 text-white">
-                <h3 className="font-display text-lg font-semibold leading-tight group-hover:text-[#E5B80B] transition">
-                  {cat.title}
-                </h3>
-                <p className="text-[11px] text-white/80 mt-0.5 line-clamp-1">{cat.subtitle}</p>
+              <div className="absolute inset-x-3 bottom-3 text-white">
+                <h3 className="text-base font-bold leading-tight">{cat.title}</h3>
+                <p className="text-[11px] text-slate-200 line-clamp-1">{cat.subtitle}</p>
               </div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* 4. SHOP & SMART FILTERING */}
-      <section id="shop" className="bg-white border-y border-[#EAE6DF] py-14 sm:py-20">
+      {/* 5. FULL CATALOG WITH FILTERS */}
+      <section id="shop" className="bg-white border-y border-[#E2E8F0] py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A227]">
-                Curated Collection
-              </span>
-              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#0F0F0F] mt-1">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
                 {activeDepartment === 'all'
-                  ? 'All Boutique Arrivals'
-                  : CATEGORIES.find((c) => c.id === activeDepartment)?.title || 'Collection'}
+                  ? 'All Boutique Products'
+                  : CATEGORIES.find((c) => c.id === activeDepartment)?.title || 'Products'}
               </h2>
+              <p className="text-xs sm:text-sm text-[#64748B]">
+                Showing {filteredProducts.length} available item(s)
+              </p>
             </div>
 
-            {/* Search + Sort + Filter Toggle */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <div className="relative flex-1 sm:w-64">
-                <Search className="w-4 h-4 text-[#8C8478] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search abayas, oud, thobes..."
-                  className="w-full pl-9 pr-4 py-2.5 rounded-full bg-[#FAF9F6] border border-[#EAE6DF] focus:border-[#C9A227] focus:outline-none text-sm"
+                  className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#F4F7FA] border border-[#CBD5E1] focus:border-[#0284C7] focus:outline-none text-sm"
                 />
               </div>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                className="px-4 py-2.5 rounded-full bg-[#FAF9F6] border border-[#EAE6DF] text-xs font-semibold text-[#0F0F0F] focus:border-[#C9A227] focus:outline-none cursor-pointer"
+                className="px-3 py-2 rounded-lg bg-[#F4F7FA] border border-[#CBD5E1] text-xs font-semibold text-[#0F172A] focus:border-[#0284C7] focus:outline-none cursor-pointer"
               >
-                <option value="featured">Sort: Featured</option>
-                <option value="newest">Sort: New Arrivals</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
+                <option value="featured">Featured</option>
+                <option value="newest">New Arrivals</option>
+                <option value="price_asc">Price: Low–High</option>
+                <option value="price_desc">Price: High–Low</option>
               </select>
               <button
                 type="button"
                 onClick={() => setShowFilters((v) => !v)}
-                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-xs font-bold transition cursor-pointer ${
                   showFilters
-                    ? 'bg-[#0F0F0F] text-[#E5B80B] border-[#0F0F0F]'
-                    : 'bg-[#FAF9F6] text-[#0F0F0F] border-[#EAE6DF] hover:border-[#C9A227]'
+                    ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                    : 'bg-[#F4F7FA] text-[#0F172A] border-[#CBD5E1]'
                 }`}
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                Filters
+                Filter
               </button>
             </div>
           </div>
 
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-5 no-scrollbar">
             <button
               type="button"
               onClick={() => setActiveDepartment('all')}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+              className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
                 activeDepartment === 'all'
-                  ? 'bg-[#0F0F0F] text-[#E5B80B] border-[#0F0F0F]'
-                  : 'bg-[#FAF9F6] text-[#4B453E] border-[#EAE6DF] hover:border-[#C9A227]'
+                  ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                  : 'bg-[#F4F7FA] text-[#334155] border-[#E2E8F0] hover:border-[#0284C7]'
               }`}
             >
               All ({products.length})
@@ -249,10 +410,10 @@ export const StorefrontPage: React.FC = () => {
                   key={c.id}
                   type="button"
                   onClick={() => setActiveDepartment(c.id)}
-                  className={`shrink-0 px-4 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  className={`shrink-0 px-4 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
                     activeDepartment === c.id
-                      ? 'bg-[#0F0F0F] text-[#E5B80B] border-[#0F0F0F]'
-                      : 'bg-[#FAF9F6] text-[#4B453E] border-[#EAE6DF] hover:border-[#C9A227]'
+                      ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                      : 'bg-[#F4F7FA] text-[#334155] border-[#E2E8F0] hover:border-[#0284C7]'
                   }`}
                 >
                   {c.title} ({count})
@@ -261,13 +422,12 @@ export const StorefrontPage: React.FC = () => {
             })}
           </div>
 
-          {/* Collapsible Smart Filter Bar */}
           {showFilters && (
-            <div className="mb-8 p-5 rounded-2xl bg-[#FAF9F6] border border-[#EAE6DF] grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="mb-6 p-4 rounded-xl bg-[#F4F7FA] border border-[#E2E8F0] grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <div className="flex justify-between text-xs font-semibold text-[#0F0F0F] mb-2">
-                  <span>Maximum Price</span>
-                  <span className="text-[#C9A227]">{formatUGX(maxPrice)}</span>
+                <div className="flex justify-between text-xs font-bold text-[#0F172A] mb-2">
+                  <span>Max Price</span>
+                  <span className="text-[#DC2626]">{formatUGX(maxPrice)}</span>
                 </div>
                 <input
                   type="range"
@@ -276,40 +436,37 @@ export const StorefrontPage: React.FC = () => {
                   step={5000}
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full accent-[#C9A227] cursor-pointer"
+                  className="w-full accent-[#0284C7] cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-[#7D766A] mt-1">
-                  <span>UGX 25,000</span>
-                  <span>UGX 350,000</span>
-                </div>
               </div>
               <div>
-                <div className="text-xs font-semibold text-[#0F0F0F] mb-2">Filter by Size</div>
-                <div className="flex flex-wrap gap-2">
-                  {['all', 'Free Size', 'S', 'M', 'L', 'XL', 'XXL'].map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSizeFilter(s)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer ${
-                        sizeFilter === s
-                          ? 'bg-[#0F0F0F] text-[#E5B80B] border-[#0F0F0F]'
-                          : 'bg-white text-[#4B453E] border-[#EAE6DF]'
-                      }`}
-                    >
-                      {s === 'all' ? 'All Sizes' : s}
-                    </button>
-                  ))}
+                <div className="text-xs font-bold text-[#0F172A] mb-2">Size</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {['all', 'Free Size', '38', '42', '44', '46', '48', 'S', 'M', 'L', 'XL'].map(
+                    (s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setSizeFilter(s)}
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold border cursor-pointer ${
+                          sizeFilter === s
+                            ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                            : 'bg-white text-[#334155] border-[#CBD5E1]'
+                        }`}
+                      >
+                        {s === 'all' ? 'All' : s}
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Product Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="text-center py-16 bg-[#FAF9F6] rounded-3xl border border-[#EAE6DF]">
-              <p className="font-display text-xl text-[#0F0F0F] mb-2">No matching items found</p>
-              <p className="text-sm text-[#7D766A] mb-5">Try adjusting your search or price range.</p>
+            <div className="text-center py-14 bg-[#F4F7FA] rounded-xl border border-[#E2E8F0]">
+              <p className="text-lg font-bold text-[#0F172A] mb-1">No matching products</p>
+              <p className="text-sm text-[#64748B] mb-4">Try clearing your search or filters.</p>
               <button
                 type="button"
                 onClick={() => {
@@ -318,13 +475,13 @@ export const StorefrontPage: React.FC = () => {
                   setSizeFilter('all');
                   setActiveDepartment('all');
                 }}
-                className="px-6 py-2.5 rounded-full bg-[#0F0F0F] text-white text-xs font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-lg bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
               >
                 Reset Filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5">
               {filteredProducts.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -333,96 +490,88 @@ export const StorefrontPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. EDITORIAL STILL-LIFE BANNER (Oud, Bakhoor, Prayer Essentials & AI Concierge Callout) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-        <div className="relative rounded-3xl overflow-hidden bg-[#0F0F0F] grid grid-cols-1 lg:grid-cols-2 items-center border border-[#C9A227]/35">
-          <div className="aspect-[16/10] lg:aspect-auto lg:h-full">
-            <img
-              src="/images/editorial-banner.jpg"
-              alt="Arabian oud, bakhoor burner, silk hijabs and velvet prayer mat"
-              loading="lazy"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="p-8 sm:p-12 text-white space-y-5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E5B80B]">
-              <Sparkles className="w-3.5 h-3.5" /> Personal Styling & Gift Curation
+      {/* 6. PERSONAL STYLING & WHATSAPP CALLOUT */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div className="bg-[#0284C7] text-white rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center shadow-sm">
+          <div className="lg:col-span-2 space-y-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-100">
+              <Sparkles className="w-4 h-4" /> Fast Personal Help
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight">
-              Need Help Matching an Abaya, Hijab & Oud Gift Set?
+            <h2 className="text-2xl sm:text-3xl font-extrabold">
+              Need help choosing sizes or matching a hijab & gift set?
             </h2>
-            <p className="text-sm text-[#CFC9BE] leading-relaxed">
-              Chat instantly with <strong className="text-white">Hijab Link Concierge</strong>, our AI boutique stylist, for personalized pairings under your budget, size guidance, and Mobile Money checkout help.
+            <p className="text-sm text-sky-50 max-w-2xl">
+              Chat instantly with our online assistant or message our Jinja shop team directly on WhatsApp.
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setConciergeOpen(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full gold-gradient text-[#0F0F0F] text-sm font-bold cursor-pointer hover:brightness-105 transition"
-              >
-                <Sparkles className="w-4 h-4" />
-                Ask AI Concierge
-              </button>
-              <a
-                href={buildWhatsAppLink(
-                  settings.whatsappNumber,
-                  'Assalamu Alaikum! I need help putting together a modest outfit or gift box.'
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/10 hover:bg-[#25D366] border border-white/25 text-white text-sm font-semibold transition"
-              >
-                <MessageCircle className="w-4 h-4" />
-                Chat on WhatsApp
-              </a>
-            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
+            <button
+              type="button"
+              onClick={() => setConciergeOpen(true)}
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-white text-[#0284C7] hover:bg-sky-50 text-sm font-bold transition cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              Chat With Assistant
+            </button>
+            <a
+              href={buildWhatsAppLink(
+                settings.whatsappNumber,
+                'Assalamu Alaikum! Please help me choose an outfit from Hijab Link UG.'
+              )}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#25D366] hover:bg-[#1FB859] text-white text-sm font-bold transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              WhatsApp {settings.displayPhone}
+            </a>
           </div>
         </div>
       </section>
 
-      {/* 6. JINJA BOUTIQUE LOCATION CARD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
-        <div className="bg-white rounded-3xl border border-[#EAE6DF] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-          <div className="lg:col-span-2 space-y-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#C9A227]">
-              Flagship Boutique
+      {/* 7. VISIT JINJA STORE CARD */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+          <div className="lg:col-span-2 space-y-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#DC2626]">
+              Visit Our Physical Shop
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F0F0F]">
-              Experience Our Fabrics in Person at 65 Main Street, Jinja
+            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+              65 Main Street, Jinja — Opposite Nabirye City House
             </h2>
-            <p className="text-sm text-[#6B645A] leading-relaxed">
-              Located directly <strong>{settings.landmark}</strong>. Step in for private bridal consultations, exact hijab color matching, and FREE instant order pickup.
+            <p className="text-sm text-[#475569]">
+              Try on our latest Turkish abayas, match hijabs in person, explore perfumes, or pick up your online order for free.
             </p>
-            <div className="pt-2 flex flex-wrap gap-5 text-xs text-[#3F3A33]">
+            <div className="pt-1 flex flex-wrap gap-5 text-xs font-medium text-[#334155]">
               <span className="inline-flex items-center gap-1.5">
-                <Clock className="w-4 h-4 text-[#C9A227]" /> {settings.businessHours}
+                <Clock className="w-4 h-4 text-[#0284C7]" /> {settings.businessHours}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Phone className="w-4 h-4 text-[#C9A227]" /> {settings.displayPhone}
+                <Phone className="w-4 h-4 text-[#0284C7]" /> {settings.displayPhone}
               </span>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3">
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5">
             <a
               href="https://www.google.com/maps/search/?api=1&query=65+Main+Street+Jinja+Uganda"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#0F0F0F] hover:bg-[#C9A227] hover:text-[#0F0F0F] text-white text-sm font-semibold transition"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0F172A] hover:bg-[#1E293B] text-white text-sm font-bold transition"
             >
-              <MapPin className="w-4 h-4 text-[#E5B80B]" />
+              <MapPin className="w-4 h-4 text-[#38BDF8]" />
               Open in Google Maps
             </a>
             <a
               href={buildWhatsAppLink(
                 settings.whatsappNumber,
-                'Assalamu Alaikum! Please share directions to Hijab Link UG at 65 Main Street, Jinja.'
+                'Assalamu Alaikum! Please send directions to Hijab Link UG, 65 Main Street, Jinja.'
               )}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#EAE6DF] hover:border-[#25D366] text-[#0F0F0F] text-sm font-semibold transition"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-[#CBD5E1] hover:border-[#25D366] text-[#0F172A] text-sm font-bold transition"
             >
               <MessageCircle className="w-4 h-4 text-[#25D366]" />
-              WhatsApp Directions
+              Get Directions on WhatsApp
             </a>
           </div>
         </div>

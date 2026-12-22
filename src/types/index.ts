@@ -42,7 +42,7 @@ export interface CategoryInfo {
 }
 
 export interface CartItem {
-  key: string; // productId + size + color
+  key: string;
   product: Product;
   size: string;
   color: string;
@@ -63,7 +63,8 @@ export interface Order {
   address: string;
   notes?: string;
   deliveryMethod: DeliveryMethod;
-  deliveryFee: number;
+  deliveryFee: number; // 0 when agreed with support team after ordering
+  deliveryNote?: string;
   paymentMethod: PaymentMethod;
   transactionId?: string;
   items: {
@@ -85,7 +86,7 @@ export interface StoreSettings {
   tagline: string;
   address: string;
   landmark: string;
-  whatsappNumber: string; // digits only e.g. 256705566928
+  whatsappNumber: string;
   displayPhone: string;
   businessHours: string;
   mtnMomoCode: string;
@@ -93,11 +94,7 @@ export interface StoreSettings {
   airtelMoneyCode: string;
   airtelMoneyName: string;
   announcementText: string;
-  deliveryFees: {
-    jinja_pickup: number;
-    jinja_local: number;
-    kampala_upcountry: number;
-  };
+  deliveryPolicyText: string;
   socialInstagram: string;
   socialTiktok: string;
 }
