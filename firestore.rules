@@ -1,0 +1,357 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (Hijab Link UG)
+    // ===============================================================
+    //
+    // Collection: products/{productId}
+    // Access: Public read; Admin create/update/delete
+    // Fields:
+    //   - name: string (required, 1..200 chars)
+    //   - price: number (required, >= 0, <= 100000000)
+    //   - stock: number (required, >= 0, <= 1000000)
+    //   - id: string (optional, immutable on update, 1..128 chars)
+    //   - category: string (optional, enum of DepartmentId excluding 'all')
+    //   - compareAtPrice: number | null (optional, >= 0, <= 100000000)
+    //   - description: string (optional, 0..5000 chars)
+    //   - fabricOrNotes: string (optional, 0..1000 chars)
+    //   - image: string (optional, 0..2000 chars)
+    //   - gallery: list (optional, max 20 items)
+    //   - sizes: list (optional, max 30 items)
+    //   - colors: list (optional, max 30 items)
+    //   - featured: bool (optional)
+    //   - isNew: bool (optional)
+    //   - rating: number (optional, 0..5)
+    //   - reviewsCount: number (optional, >= 0, <= 1000000)
+    //   - source: string (optional, 0..200 chars)
+    //
+    // Collection: settings/{docId}
+    // Access: Public read; Admin create/update/delete
+    // Fields:
+    //   - storeName, tagline, address, landmark, whatsappNumber,
+    //     displayPhone, businessHours, mtnMomoCode, mtnMomoName,
+    //     airtelMoneyCode, airtelMoneyName, announcementText,
+    //     deliveryPolicyText, socialInstagram, socialTiktok (all optional strings, bounded)
+    //
+    // Collection: testimonials/{docId}
+    // Access: Public read; Admin create/update/delete
+    // Fields:
+    //   - id: string (optional, immutable on update, 1..128 chars)
+    //   - name: string (required, 1..120 chars)
+    //   - comment: string (required, 1..2000 chars)
+    //   - location: string (optional, 0..120 chars)
+    //   - rating: number (optional, 1..5)
+    //   - productTag: string (optional, 0..120 chars)
+    //   - date: string (optional, 0..64 chars)
+    //
+    // Collection: blog/{docId}
+    // Access: Public read; Admin create/update/delete
+    // Fields:
+    //   - id: string (optional, immutable on update, 1..128 chars)
+    //   - title: string (required, 1..200 chars)
+    //   - excerpt: string (required, 1..1000 chars)
+    //   - category: string (optional, 0..100 chars)
+    //   - readTime: string (optional, 0..50 chars)
+    //   - date: string (optional, 0..64 chars)
+    //   - content: list (optional, max 100 items)
+    //   - image: string (optional, 0..2000 chars)
+    //
+    // Collection: orders/{orderId}
+    // Access: Public create (guest checkout, status forced to 'pending' for non-admins);
+    //         Admin read/update/delete (contains customer PII)
+    // Fields:
+    //   - customerName: string (required, 1..120 chars)
+    //   - phone: string (required, 5..40 chars)
+    //   - items: list (required, 1..50 items)
+    //   - subtotal: number (required, >= 0, <= 100000000)
+    //   - id: string (optional, immutable on update, 1..128 chars)
+    //   - createdAt: string (optional, immutable on update, 1..64 chars)
+    //   - address: string (optional, 0..500 chars)
+    //   - notes: string (optional, 0..1000 chars)
+    //   - deliveryMethod: string (optional, enum)
+    //   - deliveryFee: number (optional, >= 0, <= 10000000)
+    //   - deliveryNote: string (optional, 0..500 chars)
+    //   - paymentMethod: string (optional, enum)
+    //   - transactionId: string (optional, 0..128 chars)
+    //   - total: number (optional, >= 0, <= 110000000)
+    //   - status: string (optional, enum; must be 'pending' on non-admin create)
+    //
+    // Collection: inquiries/{inquiryId}
+    // Access: Public create (contact form); Admin read/update/delete (contains PII)
+    // Fields:
+    //   - name: string (required, 1..120 chars)
+    //   - phone: string (required, 5..40 chars)
+    //   - message: string (required, 1..3000 chars)
+    //   - id: string (optional, immutable on update, 1..128 chars)
+    //   - createdAt: string (optional, immutable on update, 1..64 chars)
+    //   - email: string (optional, empty or valid email, <= 254 chars)
+    //   - subject: string (optional, 0..200 chars)
+    //   - read: bool (optional; must be false on non-admin create if present)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        request.auth.token.email is string &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email.lower() in [
+          'admin@hijablinkug.com',
+          'hijablinkug@gmail.com'
+        ];
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) || isValidString(data[field], minLen, maxLen);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptionalNumberInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidProduct(data) {
+      let allowed = [
+        'id', 'name', 'category', 'price', 'compareAtPrice', 'description',
+        'fabricOrNotes', 'image', 'gallery', 'sizes', 'colors', 'stock',
+        'featured', 'isNew', 'rating', 'reviewsCount', 'source'
+      ];
+      let validCategories = [
+        'abayas', 'bridal', 'hijabs', 'mens', 'kids', 'bags', 'shoes', 'perfumes-prayer'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(['name', 'price', 'stock']) &&
+        isValidString(data.name, 1, 200) &&
+        data.price is number && data.price >= 0 && data.price <= 100000000 &&
+        data.stock is number && data.stock >= 0 && data.stock <= 1000000 &&
+        isOptionalString(data, 'id', 1, 128) &&
+        (!('category' in data) || (data.category is string && data.category in validCategories)) &&
+        (!('compareAtPrice' in data) || data.compareAtPrice == null ||
+          (data.compareAtPrice is number && data.compareAtPrice >= 0 && data.compareAtPrice <= 100000000)) &&
+        isOptionalString(data, 'description', 0, 5000) &&
+        isOptionalString(data, 'fabricOrNotes', 0, 1000) &&
+        isOptionalString(data, 'image', 0, 2000) &&
+        (!('gallery' in data) || (data.gallery is list && data.gallery.size() <= 20)) &&
+        (!('sizes' in data) || (data.sizes is list && data.sizes.size() <= 30)) &&
+        (!('colors' in data) || (data.colors is list && data.colors.size() <= 30)) &&
+        isOptionalBool(data, 'featured') &&
+        isOptionalBool(data, 'isNew') &&
+        isOptionalNumberInRange(data, 'rating', 0, 5) &&
+        isOptionalNumberInRange(data, 'reviewsCount', 0, 1000000) &&
+        isOptionalString(data, 'source', 0, 200);
+    }
+
+    function isValidSettings(data) {
+      let allowed = [
+        'storeName', 'tagline', 'address', 'landmark', 'whatsappNumber',
+        'displayPhone', 'businessHours', 'mtnMomoCode', 'mtnMomoName',
+        'airtelMoneyCode', 'airtelMoneyName', 'announcementText',
+        'deliveryPolicyText', 'socialInstagram', 'socialTiktok'
+      ];
+      return hasOnlyAllowedFields(allowed) &&
+        isOptionalString(data, 'storeName', 0, 120) &&
+        isOptionalString(data, 'tagline', 0, 200) &&
+        isOptionalString(data, 'address', 0, 300) &&
+        isOptionalString(data, 'landmark', 0, 200) &&
+        isOptionalString(data, 'whatsappNumber', 0, 40) &&
+        isOptionalString(data, 'displayPhone', 0, 40) &&
+        isOptionalString(data, 'businessHours', 0, 200) &&
+        isOptionalString(data, 'mtnMomoCode', 0, 60) &&
+        isOptionalString(data, 'mtnMomoName', 0, 120) &&
+        isOptionalString(data, 'airtelMoneyCode', 0, 60) &&
+        isOptionalString(data, 'airtelMoneyName', 0, 120) &&
+        isOptionalString(data, 'announcementText', 0, 500) &&
+        isOptionalString(data, 'deliveryPolicyText', 0, 1500) &&
+        isOptionalString(data, 'socialInstagram', 0, 300) &&
+        isOptionalString(data, 'socialTiktok', 0, 300);
+    }
+
+    function isValidTestimonial(data) {
+      let allowed = ['id', 'name', 'location', 'rating', 'comment', 'productTag', 'date'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(['name', 'comment']) &&
+        isOptionalString(data, 'id', 1, 128) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.comment, 1, 2000) &&
+        isOptionalString(data, 'location', 0, 120) &&
+        isOptionalNumberInRange(data, 'rating', 1, 5) &&
+        isOptionalString(data, 'productTag', 0, 120) &&
+        isOptionalString(data, 'date', 0, 64);
+    }
+
+    function isValidBlogPost(data) {
+      let allowed = ['id', 'title', 'category', 'readTime', 'date', 'excerpt', 'content', 'image'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(['title', 'excerpt']) &&
+        isOptionalString(data, 'id', 1, 128) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.excerpt, 1, 1000) &&
+        isOptionalString(data, 'category', 0, 100) &&
+        isOptionalString(data, 'readTime', 0, 50) &&
+        isOptionalString(data, 'date', 0, 64) &&
+        (!('content' in data) || (data.content is list && data.content.size() <= 100)) &&
+        isOptionalString(data, 'image', 0, 2000);
+    }
+
+    function isValidOrder(data) {
+      let allowed = [
+        'id', 'createdAt', 'customerName', 'phone', 'address', 'notes',
+        'deliveryMethod', 'deliveryFee', 'deliveryNote', 'paymentMethod',
+        'transactionId', 'items', 'subtotal', 'total', 'status'
+      ];
+      let validDelivery = ['jinja_pickup', 'jinja_local', 'kampala_upcountry'];
+      let validPayment = ['mtn_momo', 'airtel_money', 'pay_on_delivery'];
+      let validStatuses = ['pending', 'paid', 'dispatched', 'completed', 'cancelled'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(['customerName', 'phone', 'items', 'subtotal']) &&
+        isOptionalString(data, 'id', 1, 128) &&
+        isOptionalString(data, 'createdAt', 1, 64) &&
+        isValidString(data.customerName, 1, 120) &&
+        isValidString(data.phone, 5, 40) &&
+        isOptionalString(data, 'address', 0, 500) &&
+        isOptionalString(data, 'notes', 0, 1000) &&
+        (!('deliveryMethod' in data) || (data.deliveryMethod is string && data.deliveryMethod in validDelivery)) &&
+        isOptionalNumberInRange(data, 'deliveryFee', 0, 10000000) &&
+        isOptionalString(data, 'deliveryNote', 0, 500) &&
+        (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod in validPayment)) &&
+        isOptionalString(data, 'transactionId', 0, 128) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 50 &&
+        data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000000 &&
+        isOptionalNumberInRange(data, 'total', 0, 110000000) &&
+        (!('status' in data) || (data.status is string && data.status in validStatuses));
+    }
+
+    function isValidInquiry(data) {
+      let allowed = ['id', 'createdAt', 'name', 'phone', 'email', 'subject', 'message', 'read'];
+      return hasOnlyAllowedFields(allowed) &&
+        hasRequiredFields(['name', 'phone', 'message']) &&
+        isOptionalString(data, 'id', 1, 128) &&
+        isOptionalString(data, 'createdAt', 1, 64) &&
+        isValidString(data.name, 1, 120) &&
+        isValidString(data.phone, 5, 40) &&
+        (!('email' in data) || data.email == '' || isValidEmail(data.email)) &&
+        isOptionalString(data, 'subject', 0, 200) &&
+        isValidString(data.message, 1, 3000) &&
+        isOptionalBool(data, 'read');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /testimonials/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidTestimonial(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidTestimonial(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    match /blog/{docId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidBlogPost(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidBlogPost(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isAdmin();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin();
+      allow create: if isValidOrder(request.resource.data) &&
+        (!('status' in request.resource.data) ||
+          request.resource.data.status == 'pending' ||
+          isAdmin());
+      allow update: if isAdmin() &&
+        isValidOrder(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /inquiries/{inquiryId} {
+      allow read: if isAdmin();
+      allow create: if isValidInquiry(request.resource.data) &&
+        (!('read' in request.resource.data) ||
+          request.resource.data.read == false ||
+          isAdmin());
+      allow update: if isAdmin() &&
+        isValidInquiry(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
