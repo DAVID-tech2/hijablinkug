@@ -79,9 +79,14 @@ export const CheckoutModal: React.FC = () => {
       total: cartSubtotal,
       status: 'pending',
     };
-    await placeOrder(order);
-    setConfirmedOrder(order);
-    setSubmitting(false);
+    try {
+      await placeOrder(order);
+      setConfirmedOrder(order);
+    } catch {
+      setError('Could not complete your order. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const buildReceiptMessage = (order: Order) => {

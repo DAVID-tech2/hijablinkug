@@ -155,6 +155,17 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | null>(null);
 
+function sanitizeForFirestore<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data)) as T;
+}
+
+function withTimeout<T>(promise: Promise<T>, ms = 4000): Promise<T | null> {
+  return Promise.race([
+    promise,
+    new Promise<null>((resolve) => window.setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
 function loadJson<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(key);
@@ -329,76 +340,103 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const clearCart = useCallback(() => setCart([]), []);
 
   const saveProduct = useCallback(async (product: Product) => {
+    const clean = sanitizeForFirestore(product);
     setProducts((prev) =>
-      prev.some((p) => p.id === product.id) ? prev.map((p) => (p.id === product.id ? product : p)) : [product, ...prev]
+      prev.some((p) => p.id === clean.id) ? prev.map((p) => (p.id === clean.id ? clean : p)) : [clean, ...prev]
     );
-    if (db) await setDoc(doc(db, 'products', product.id), product).catch(() => {});
-    showToast(`Saved "${product.name}"`, 'success');
+    showToast(`Saved "${clean.name}"`, 'success');
+    if (db) {
+      withTimeout(setDoc(doc(db, 'products', clean.id), clean)).catch(() => {});
+    }
   }, [showToast]);
 
   const deleteProduct = useCallback(async (id: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== id));
-    if (db) await deleteDoc(doc(db, 'products', id)).catch(() => {});
     showToast('Product deleted', 'info');
+    if (db) {
+      withTimeout(deleteDoc(doc(db, 'products', id))).catch(() => {});
+    }
   }, [showToast]);
 
   const placeOrder = useCallback(async (order: Order) => {
-    setOrders((prev) => [order, ...prev]);
+    const clean = sanitizeForFirestore(order);
+    setOrders((prev) => [clean, ...prev]);
     setProducts((prev) =>
       prev.map((p) => {
-        const ordered = order.items.find((i) => i.productId === p.id);
+        const ordered = clean.items.find((i) => i.productId === p.id);
         return ordered ? { ...p, stock: Math.max(0, p.stock - ordered.quantity) } : p;
       })
     );
-    if (db) await setDoc(doc(db, 'orders', order.id), order).catch(() => {});
     clearCart();
-    showToast(`Order ${order.id} placed!`, 'success');
+    showToast(`Order ${clean.id} placed!`, 'success');
+    // Sync to Cloud Firestore in background so checkout never hangs
+    if (db) {
+      withTimeout(setDoc(doc(db, 'orders', clean.id), clean), 5000).catch(() => {});
+    }
   }, [clearCart, showToast]);
 
   const updateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
-    if (db) await updateDoc(doc(db, 'orders', orderId), { status }).catch(() => {});
     showToast(`Order ${orderId} updated`, 'info');
+    if (db) {
+      withTimeout(updateDoc(doc(db, 'orders', orderId), { status })).catch(() => {});
+    }
   }, [showToast]);
 
   const updateSettings = useCallback(async (next: StoreSettings) => {
-    setSettings(next);
-    if (db) await setDoc(doc(db, 'settings', 'store'), next).catch(() => {});
+    const clean = sanitizeForFirestore(next);
+    setSettings(clean);
     showToast('Settings saved', 'success');
+    if (db) {
+      withTimeout(setDoc(doc(db, 'settings', 'store'), clean)).catch(() => {});
+    }
   }, [showToast]);
 
   const saveTestimonial = useCallback(async (t: Testimonial) => {
+    const clean = sanitizeForFirestore(t);
     setTestimonials((prev) =>
-      prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [t, ...prev]
+      prev.some((x) => x.id === clean.id) ? prev.map((x) => (x.id === clean.id ? clean : x)) : [clean, ...prev]
     );
-    if (db) await setDoc(doc(db, 'testimonials', t.id), t).catch(() => {});
     showToast('Review saved', 'success');
+    if (db) {
+      withTimeout(setDoc(doc(db, 'testimonials', clean.id), clean)).catch(() => {});
+    }
   }, [showToast]);
 
   const deleteTestimonial = useCallback(async (id: string) => {
     setTestimonials((prev) => prev.filter((x) => x.id !== id));
-    if (db) await deleteDoc(doc(db, 'testimonials', id)).catch(() => {});
     showToast('Review removed', 'info');
+    if (db) {
+      withTimeout(deleteDoc(doc(db, 'testimonials', id))).catch(() => {});
+    }
   }, [showToast]);
 
   const saveBlogPost = useCallback(async (b: BlogPost) => {
+    const clean = sanitizeForFirestore(b);
     setBlogPosts((prev) =>
-      prev.some((x) => x.id === b.id) ? prev.map((x) => (x.id === b.id ? b : x)) : [b, ...prev]
+      prev.some((x) => x.id === clean.id) ? prev.map((x) => (x.id === clean.id ? clean : x)) : [clean, ...prev]
     );
-    if (db) await setDoc(doc(db, 'blog', b.id), b).catch(() => {});
     showToast('Article saved', 'success');
+    if (db) {
+      withTimeout(setDoc(doc(db, 'blog', clean.id), clean)).catch(() => {});
+    }
   }, [showToast]);
 
   const deleteBlogPost = useCallback(async (id: string) => {
     setBlogPosts((prev) => prev.filter((x) => x.id !== id));
-    if (db) await deleteDoc(doc(db, 'blog', id)).catch(() => {});
     showToast('Article deleted', 'info');
+    if (db) {
+      withTimeout(deleteDoc(doc(db, 'blog', id))).catch(() => {});
+    }
   }, [showToast]);
 
   const submitInquiry = useCallback(async (inq: ContactInquiry) => {
-    setInquiries((prev) => [inq, ...prev]);
-    if (db) await setDoc(doc(db, 'inquiries', inq.id), inq).catch(() => {});
+    const clean = sanitizeForFirestore(inq);
+    setInquiries((prev) => [clean, ...prev]);
     showToast('Message sent! We will respond shortly.', 'success');
+    if (db) {
+      withTimeout(setDoc(doc(db, 'inquiries', clean.id), clean)).catch(() => {});
+    }
   }, [showToast]);
 
   const markInquiryRead = useCallback((id: string) => {
