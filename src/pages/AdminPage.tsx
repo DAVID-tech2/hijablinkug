@@ -29,7 +29,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { CATEGORIES } from '../data/store';
 import { buildWhatsAppLink, formatUGX } from '../lib/format';
-import type { DepartmentId, OrderStatus, Product, StoreSettings } from '../types';
+import type { BlogPost, DepartmentId, OrderStatus, Product, StoreSettings } from '../types';
 
 type ManageTab = 'overview' | 'products' | 'orders' | 'reviews' | 'blog' | 'messages' | 'settings';
 
@@ -49,6 +49,7 @@ export const AdminPage: React.FC = () => {
     updateSettings,
     saveTestimonial,
     deleteTestimonial,
+    saveBlogPost,
     deleteBlogPost,
     markInquiryRead,
     navigate,
@@ -60,6 +61,9 @@ export const AdminPage: React.FC = () => {
   const [productSearch, setProductSearch] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isProductFormOpen, setProductFormOpen] = useState(false);
+  const [editingBlog, setEditingBlog] = useState<BlogPost | null>(null);
+  const [blogContentText, setBlogContentText] = useState('');
+  const [isBlogFormOpen, setBlogFormOpen] = useState(false);
   const [settingsDraft, setSettingsDraft] = useState<StoreSettings>(settings);
 
   const totalRevenue = useMemo(
@@ -525,25 +529,68 @@ export const AdminPage: React.FC = () => {
 
       {/* BLOG */}
       {tab === 'blog' && (
-        <div className="space-y-3">
-          {blogPosts.map((post) => (
-            <div key={post.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <img src={post.image} alt={post.title} className="w-14 h-12 rounded-lg object-cover shrink-0" />
-                <div className="min-w-0">
-                  <div className="font-bold text-sm truncate">{post.title}</div>
-                  <div className="text-xs text-[#64748B]">{post.category} • {post.date}</div>
+        <div className="space-y-4">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h3 className="text-lg font-bold">Blog Articles ({blogPosts.length})</h3>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingBlog({
+                  id: `blog-${Date.now()}`,
+                  title: '',
+                  category: 'Style Guide',
+                  readTime: '3 min read',
+                  date: new Date().toISOString().slice(0, 10),
+                  views: 0,
+                  excerpt: '',
+                  content: [],
+                  image: '/images/boutique/look-02.jpg',
+                });
+                setBlogContentText('');
+                setBlogFormOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" /> Publish New Blog
+            </button>
+          </div>
+          <div className="space-y-3">
+            {blogPosts.map((post) => (
+              <div key={post.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <img src={post.image} alt={post.title} className="w-14 h-12 rounded-lg object-cover object-top shrink-0" />
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm truncate">{post.title}</div>
+                    <div className="text-xs text-[#64748B]">
+                      {post.category} • {post.date} • {post.readTime}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingBlog(post);
+                      setBlogContentText(post.content.join('\n\n'));
+                      setBlogFormOpen(true);
+                    }}
+                    aria-label="Edit article"
+                    className="p-2 rounded border border-[#E2E8F0] hover:border-[#0284C7] cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteBlogPost(post.id)}
+                    aria-label="Delete article"
+                    className="p-2 rounded border border-[#E2E8F0] text-[#94A3B8] hover:text-[#DC2626] hover:border-[#DC2626] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => deleteBlogPost(post.id)}
-                className="p-2 text-[#94A3B8] hover:text-[#DC2626] cursor-pointer"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       )}
 
@@ -673,6 +720,131 @@ export const AdminPage: React.FC = () => {
             Save Settings
           </button>
         </form>
+      )}
+
+      {/* BLOG PUBLISH / EDIT MODAL */}
+      {isBlogFormOpen && editingBlog && (
+        <div
+          className="fixed inset-0 z-[70] bg-[#0F172A]/60 flex items-center justify-center p-4"
+          onClick={() => setBlogFormOpen(false)}
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!editingBlog.title.trim()) return;
+              const paragraphs = blogContentText
+                .split(/\n\s*\n/)
+                .map((p) => p.trim())
+                .filter(Boolean);
+              await saveBlogPost({
+                ...editingBlog,
+                title: editingBlog.title.trim(),
+                excerpt: editingBlog.excerpt.trim() || paragraphs[0]?.slice(0, 140) || '',
+                content: paragraphs.length ? paragraphs : [editingBlog.excerpt.trim() || editingBlog.title.trim()],
+              });
+              setBlogFormOpen(false);
+              setEditingBlog(null);
+              setBlogContentText('');
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-2xl p-6 space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => setBlogFormOpen(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-[#F1F5F9] cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="text-xl font-bold text-[#0F172A]">Publish Blog Article</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Article Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={editingBlog.title}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, title: e.target.value })}
+                  placeholder="e.g. 5 Ways to Style Your Eid Abaya"
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Category</label>
+                <select
+                  value={editingBlog.category}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, category: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm bg-white"
+                >
+                  <option>Style Guide</option>
+                  <option>Fashion Tips</option>
+                  <option>Shopping Guide</option>
+                  <option>Lifestyle</option>
+                  <option>Trends</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold mb-1">Read Time</label>
+                <input
+                  type="text"
+                  value={editingBlog.readTime}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, readTime: e.target.value })}
+                  placeholder="3 min read"
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Cover Image URL</label>
+                <input
+                  type="text"
+                  value={editingBlog.image}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, image: e.target.value })}
+                  placeholder="/images/boutique/look-02.jpg or ImageKit URL"
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">Short Excerpt (Card Summary) *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={editingBlog.excerpt}
+                  onChange={(e) => setEditingBlog({ ...editingBlog, excerpt: e.target.value })}
+                  placeholder="A crisp 1–2 sentence preview shown on the blog card..."
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs font-bold mb-1">
+                  Full Article Content * <span className="font-normal text-[#64748B]">(leave a blank line between paragraphs)</span>
+                </label>
+                <textarea
+                  rows={6}
+                  required
+                  value={blogContentText}
+                  onChange={(e) => setBlogContentText(e.target.value)}
+                  placeholder="Write your full article here..."
+                  className="w-full px-3 py-2 rounded-lg border border-[#CBD5E1] text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setBlogFormOpen(false)}
+                className="px-4 py-2 rounded-lg border border-[#E2E8F0] text-xs font-bold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold cursor-pointer"
+              >
+                Publish Article
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {/* PRODUCT MODAL */}
