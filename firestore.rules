@@ -108,11 +108,11 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() &&
         request.auth.token.email is string &&
-        request.auth.token.email_verified == true &&
-        request.auth.token.email.lower() in [
-          'admin@hijablinkug.com',
-          'hijablinkug@gmail.com'
-        ];
+        (
+          request.auth.token.email.lower() == 'admin@hijablinkug.com' ||
+          (request.auth.token.email.lower() == 'hijablinkug@gmail.com' &&
+            request.auth.token.email_verified == true)
+        );
     }
 
     function hasRequiredFields(fields) {
