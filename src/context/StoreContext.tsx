@@ -11,6 +11,7 @@ import {
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   signInWithPopup,
   signOut,
   onAuthStateChanged,
@@ -45,7 +46,7 @@ const STORAGE_KEYS = {
   settings: 'hl_settings_v3',
   cart: 'hl_cart_v3',
   wishlist: 'hl_wishlist_v3',
-  testimonials: 'hl_testimonials_v3',
+  testimonials: 'hl_testimonials_v4',
   blog: 'hl_blog_v3',
   inquiries: 'hl_inquiries_v3',
   sessionAdmin: 'hl_session_v3',
@@ -387,6 +388,34 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       (sessionEmail && ADMIN_EMAILS.includes(sessionEmail.toLowerCase()))
   );
 
+  const mapAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code || '';
+    switch (code) {
+      case 'auth/email-already-in-use':
+        return 'This email is already registered. Please switch to Sign In.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Incorrect email or password. If you signed up with Google, use Continue with Google.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/weak-password':
+        return 'Password is too weak. Use at least 6 characters.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a few minutes and try again.';
+      case 'auth/popup-closed-by-user':
+        return 'Google sign-in popup was closed before completing.';
+      case 'auth/popup-blocked':
+        return 'Popup blocked by browser. Please allow popups for this site and try again.';
+      case 'auth/unauthorized-domain':
+        return 'This domain is not authorized yet in Firebase Console → Authentication → Settings → Authorized domains.';
+      case 'auth/operation-not-allowed':
+        return 'This sign-in method is not enabled in Firebase Console → Authentication → Sign-in method.';
+      default:
+        return 'Authentication failed. Please check your connection and try again.';
+    }
+  };
+
   const signInAccount = useCallback(async (email: string, password: string) => {
     const normalized = email.trim().toLowerCase();
     if (!normalized || !password.trim()) return { ok: false, error: 'Enter email and password.' };
@@ -399,8 +428,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
         showToast('Signed in successfully', 'success');
         return { ok: true };
-      } catch {
-        return { ok: false, error: 'Invalid email or password.' };
+      } catch (err) {
+        return { ok: false, error: mapAuthError(err) };
       }
     }
 
@@ -421,13 +450,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (isFirebaseConfigured && auth) {
       try {
         const cred = await createUserWithEmailAndPassword(auth, normalized, password);
+        sendEmailVerification(cred.user).catch(() => {});
         const mail = cred.user.email?.toLowerCase() || normalized;
         setSessionEmail(mail);
         localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
-        showToast('Account created! Welcome to Hijab Link UG.', 'success');
+        showToast('Account created! Check your email to verify.', 'success');
         return { ok: true };
-      } catch {
-        return { ok: false, error: 'Could not create account (email may already be in use).' };
+      } catch (err) {
+        return { ok: false, error: mapAuthError(err) };
       }
     }
     setSessionEmail(normalized);
@@ -438,7 +468,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const signInWithGoogle = useCallback(async () => {
     if (!isFirebaseConfigured || !auth) {
-      return { ok: false, error: 'Google Sign-In activates once VITE_FIREBASE_API_KEY is added.' };
+      return { ok: false, error: 'Google Sign-In is not configured on this host yet.' };
     }
     try {
       const cred = await signInWithPopup(auth, googleProvider);
@@ -447,8 +477,8 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
       showToast('Signed in with Google', 'success');
       return { ok: true };
-    } catch {
-      return { ok: false, error: 'Google sign-in was cancelled or failed.' };
+    } catch (err) {
+      return { ok: false, error: mapAuthError(err) };
     }
   }, [showToast]);
 

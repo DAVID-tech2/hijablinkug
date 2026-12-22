@@ -197,6 +197,38 @@ export const ContactPage: React.FC = () => {
             )}
           </div>
         </div>
+
+        {/* Embedded Google Map */}
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+          <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E2E8F0]">
+            <div>
+              <h2 className="text-lg font-bold text-[#0F172A]">Find Us on the Map</h2>
+              <p className="text-xs text-[#64748B]">
+                65 Main Street, Jinja, Uganda (Opposite Nabirye City House)
+              </p>
+            </div>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=65+Main+Street+Jinja+Uganda"
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs font-bold text-[#0284C7] hover:underline"
+            >
+              Get Turn-by-Turn Directions →
+            </a>
+          </div>
+          <div className="w-full h-[340px] sm:h-[400px] bg-[#E2E8F0]">
+            <iframe
+              title="Hijab Link UG Map — 65 Main Street, Jinja"
+              src="https://maps.google.com/maps?q=65%20Main%20Street%20Jinja%20Uganda&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+          </div>
+        </div>
       </div>
     </main>
   );

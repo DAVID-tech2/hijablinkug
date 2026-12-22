@@ -62,6 +62,7 @@ export interface Testimonial {
   comment: string;
   productTag?: string;
   date: string;
+  avatar?: string;
 }
 
 export interface BlogPost {

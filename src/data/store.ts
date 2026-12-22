@@ -139,6 +139,7 @@ export const SEED_TESTIMONIALS: Testimonial[] = [
       'I picked up my Turkish belted abaya right opposite Nabirye City House. The fabric is so breathable and the fitting was exact. Best hijab shop in Jinja!',
     productTag: 'Belted Leopard Dress',
     date: '2 weeks ago',
+    avatar: '/images/testimonials/avatar-amina.jpg',
   },
   {
     id: 'rev-2',
@@ -149,6 +150,7 @@ export const SEED_TESTIMONIALS: Testimonial[] = [
       'Ordered a Gulf thobe, prayer cap, and Swiss Arabian Inara Oud. Their team called me in 10 minutes to agree on courier delivery and it arrived the very next morning.',
     productTag: 'Classic Gulf Thobe',
     date: '1 month ago',
+    avatar: '/images/testimonials/avatar-ibrahim.jpg',
   },
   {
     id: 'rev-3',
@@ -159,6 +161,7 @@ export const SEED_TESTIMONIALS: Testimonial[] = [
       'Got my ivory & burgundy co-ord set and matching beaded clutch for a Kuhingira. Everyone kept asking where I bought my outfit — definitely coming back!',
     productTag: 'Floral Tunic Set',
     date: '3 weeks ago',
+    avatar: '/images/testimonials/avatar-mariam.jpg',
   },
   {
     id: 'rev-4',
@@ -169,6 +172,7 @@ export const SEED_TESTIMONIALS: Testimonial[] = [
       'Finally a modest boutique that carries nice shoes, bags, kids outfits, AND real oud perfumes all under one roof. Delivery fee negotiation via phone felt very fair.',
     productTag: 'Ladies Kitten Heels',
     date: '5 days ago',
+    avatar: '/images/testimonials/avatar-fatuma.jpg',
   },
 ];
 

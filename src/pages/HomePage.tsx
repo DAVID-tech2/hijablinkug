@@ -390,10 +390,24 @@ export const HomePage: React.FC = () => {
                   </div>
                   <p className="text-sm text-[#334155] leading-relaxed">“{t.comment}”</p>
                 </div>
-                <div className="pt-3 border-t border-[#E2E8F0]">
-                  <div className="text-sm font-bold text-[#0F172A]">{t.name}</div>
-                  <div className="text-[11px] text-[#64748B]">
-                    {t.location} {t.productTag ? `• ${t.productTag}` : ''}
+                <div className="pt-3 border-t border-[#E2E8F0] flex items-center gap-3">
+                  {t.avatar ? (
+                    <img
+                      src={t.avatar}
+                      alt={t.name}
+                      loading="lazy"
+                      className="w-11 h-11 rounded-full object-cover object-top border-2 border-white shadow-sm shrink-0"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-[#0284C7] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                      {t.name.charAt(0)}
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#0F172A] truncate">{t.name}</div>
+                    <div className="text-[11px] text-[#64748B] truncate">
+                      {t.location} {t.productTag ? `• ${t.productTag}` : ''}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -486,6 +500,42 @@ export const HomePage: React.FC = () => {
               <MessageCircle className="w-4 h-4" />
               WhatsApp {settings.displayPhone}
             </a>
+          </div>
+        </div>
+      </section>
+      {/* 10. EMBEDDED GOOGLE MAP (RIGHT ABOVE FOOTER) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] overflow-hidden shadow-xs">
+          <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#DC2626] inline-flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5" /> Find Our Boutique
+              </span>
+              <h2 className="text-xl font-extrabold text-[#0F172A]">
+                65 Main Street, Jinja — Opposite Nabirye City House
+              </h2>
+            </div>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=65+Main+Street+Jinja+Uganda"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shrink-0"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              Open in Google Maps
+            </a>
+          </div>
+          <div className="w-full h-[320px] sm:h-[380px] bg-[#E2E8F0]">
+            <iframe
+              title="Hijab Link UG Location — 65 Main Street, Jinja"
+              src="https://maps.google.com/maps?q=65%20Main%20Street%20Jinja%20Uganda&t=&z=16&ie=UTF8&iwloc=&output=embed"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
           </div>
         </div>
       </section>
