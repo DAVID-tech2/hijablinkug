@@ -12,7 +12,10 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
   onAuthStateChanged,
   type User,
@@ -139,6 +142,7 @@ interface StoreContextValue {
   isManagerAuthenticated: boolean;
   signInAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   signUpAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  resetPassword: (email: string) => Promise<{ ok: boolean; error?: string }>;
   signInWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   signOutAccount: () => Promise<void>;
   toasts: ToastMessage[];
@@ -233,14 +237,28 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   useEffect(() => {
     if (!auth) return;
+    getRedirectResult(auth)
+      .then((cred) => {
+        if (cred?.user?.email) {
+          const mail = cred.user.email.toLowerCase();
+          setSessionEmail(mail);
+          localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
+          showToast('Signed in with Google', 'success');
+        }
+      })
+      .catch(() => {});
     return onAuthStateChanged(auth, (u) => {
       setCurrentUser(u);
       if (u?.email) {
-        setSessionEmail(u.email.toLowerCase());
-        localStorage.setItem(STORAGE_KEYS.sessionAdmin, u.email.toLowerCase());
+        const mail = u.email.toLowerCase();
+        setSessionEmail(mail);
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
+      } else {
+        setSessionEmail(null);
+        localStorage.removeItem(STORAGE_KEYS.sessionAdmin);
       }
     });
-  }, []);
+  }, [showToast]);
 
   // Firestore hydration when configured
   useEffect(() => {
@@ -390,31 +408,54 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const mapAuthError = (err: unknown): string => {
     const code = (err as { code?: string })?.code || '';
+    const msg = (err as { message?: string })?.message || '';
     switch (code) {
       case 'auth/email-already-in-use':
-        return 'This email is already registered. Please switch to Sign In.';
+        return 'This email is already registered. Switch to the Sign In tab instead.';
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
-        return 'Incorrect email or password. If you signed up with Google, use Continue with Google.';
+        return 'Incorrect email or password. Try "Forgot password?" or "Continue with Google".';
       case 'auth/invalid-email':
         return 'Please enter a valid email address.';
       case 'auth/weak-password':
         return 'Password is too weak. Use at least 6 characters.';
       case 'auth/too-many-requests':
-        return 'Too many attempts. Please wait a few minutes and try again.';
+        return 'Too many attempts. Please wait a minute and try again.';
       case 'auth/popup-closed-by-user':
-        return 'Google sign-in popup was closed before completing.';
+        return 'Google sign-in popup was closed. Please try again.';
       case 'auth/popup-blocked':
-        return 'Popup blocked by browser. Please allow popups for this site and try again.';
+        return 'Popup was blocked by your browser. Redirecting to Google...';
       case 'auth/unauthorized-domain':
-        return 'This domain is not authorized yet in Firebase Console → Authentication → Settings → Authorized domains.';
+        return `Domain "${window.location.hostname}" is not added in Firebase Console → Authentication → Settings → Authorized domains.`;
       case 'auth/operation-not-allowed':
         return 'This sign-in method is not enabled in Firebase Console → Authentication → Sign-in method.';
+      case 'auth/network-request-failed':
+        return 'Network request failed — check your internet connection or ad blocker.';
+      case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+      case 'auth/invalid-api-key':
+        return 'Invalid Firebase API key configuration.';
       default:
-        return 'Authentication failed. Please check your connection and try again.';
+        return code ? `Sign-in error (${code}). ${msg}` : 'Authentication failed. Please try again.';
     }
   };
+
+  const resetPassword = useCallback(async (email: string) => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized || !normalized.includes('@')) {
+      return { ok: false, error: 'Enter your email address first, then click Forgot password?' };
+    }
+    if (!isFirebaseConfigured || !auth) {
+      return { ok: false, error: 'Password reset requires live Firebase configuration.' };
+    }
+    try {
+      await sendPasswordResetEmail(auth, normalized);
+      showToast('Password reset link sent to your email!', 'success');
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: mapAuthError(err) };
+    }
+  }, [showToast]);
 
   const signInAccount = useCallback(async (email: string, password: string) => {
     const normalized = email.trim().toLowerCase();
@@ -478,6 +519,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       showToast('Signed in with Google', 'success');
       return { ok: true };
     } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return { ok: true };
+        } catch (redirectErr) {
+          return { ok: false, error: mapAuthError(redirectErr) };
+        }
+      }
       return { ok: false, error: mapAuthError(err) };
     }
   }, [showToast]);
@@ -549,6 +599,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         isManagerAuthenticated,
         signInAccount,
         signUpAccount,
+        resetPassword,
         signInWithGoogle,
         signOutAccount,
         toasts,

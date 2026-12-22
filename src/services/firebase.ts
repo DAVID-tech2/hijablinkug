@@ -1,5 +1,11 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, type Auth } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  setPersistence,
+  browserLocalPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -25,6 +31,8 @@ if (isFirebaseConfigured) {
   try {
     app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
     auth = getAuth(app);
+    auth.useDeviceLanguage();
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     db = getFirestore(app);
   } catch (err) {
     console.warn('Firebase initialization skipped:', err);

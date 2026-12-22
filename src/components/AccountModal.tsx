@@ -11,6 +11,7 @@ export const AccountModal: React.FC = () => {
     isManagerAuthenticated,
     signInAccount,
     signUpAccount,
+    resetPassword,
     signInWithGoogle,
     signOutAccount,
     navigate,
@@ -230,6 +231,24 @@ export const AccountModal: React.FC = () => {
                 placeholder="Password (min. 6 characters)"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] text-sm focus:border-[#0284C7] focus:outline-none"
               />
+              {mode === 'signin' && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={async () => {
+                      setError('');
+                      setSubmitting(true);
+                      const res = await resetPassword(email);
+                      setSubmitting(false);
+                      if (!res.ok) setError(res.error || 'Could not send reset email.');
+                    }}
+                    className="text-xs font-semibold text-[#0284C7] hover:underline cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
+              )}
               <button
                 type="submit"
                 disabled={submitting}
