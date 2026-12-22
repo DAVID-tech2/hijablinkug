@@ -5,8 +5,21 @@ export type DepartmentId =
   | 'hijabs'
   | 'mens'
   | 'kids'
-  | 'bags-shoes'
+  | 'bags'
+  | 'shoes'
   | 'perfumes-prayer';
+
+export type AppRoute =
+  | 'home'
+  | 'shop'
+  | 'blog'
+  | 'contact'
+  | 'about'
+  | 'size-guide'
+  | 'faq'
+  | 'manage';
+
+export type CollectionFilter = 'all' | 'featured' | 'new' | 'deals';
 
 export interface ProductColor {
   name: string;
@@ -41,6 +54,38 @@ export interface CategoryInfo {
   badge?: string;
 }
 
+export interface Testimonial {
+  id: string;
+  name: string;
+  location: string;
+  rating: number;
+  comment: string;
+  productTag?: string;
+  date: string;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  category: string;
+  readTime: string;
+  date: string;
+  excerpt: string;
+  content: string[];
+  image: string;
+}
+
+export interface ContactInquiry {
+  id: string;
+  createdAt: string;
+  name: string;
+  phone: string;
+  email?: string;
+  subject: string;
+  message: string;
+  read?: boolean;
+}
+
 export interface CartItem {
   key: string;
   product: Product;
@@ -63,7 +108,7 @@ export interface Order {
   address: string;
   notes?: string;
   deliveryMethod: DeliveryMethod;
-  deliveryFee: number; // 0 when agreed with support team after ordering
+  deliveryFee: number;
   deliveryNote?: string;
   paymentMethod: PaymentMethod;
   transactionId?: string;

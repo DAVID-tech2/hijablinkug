@@ -14,6 +14,8 @@ import {
   X,
   ArrowLeft,
   Star,
+  Mail,
+  BookOpen,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -29,19 +31,26 @@ import { CATEGORIES } from '../data/store';
 import { buildWhatsAppLink, formatUGX } from '../lib/format';
 import type { DepartmentId, OrderStatus, Product, StoreSettings } from '../types';
 
-type ManageTab = 'overview' | 'products' | 'orders' | 'settings';
+type ManageTab = 'overview' | 'products' | 'orders' | 'reviews' | 'blog' | 'messages' | 'settings';
 
 export const AdminPage: React.FC = () => {
   const {
     products,
     orders,
     settings,
+    testimonials,
+    blogPosts,
+    inquiries,
     isManagerAuthenticated,
     signOutAccount,
     saveProduct,
     deleteProduct,
     updateOrderStatus,
     updateSettings,
+    saveTestimonial,
+    deleteTestimonial,
+    deleteBlogPost,
+    markInquiryRead,
     navigate,
     setAccountOpen,
   } = useStore();
@@ -92,7 +101,7 @@ export const AdminPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate('store')}
+              onClick={() => navigate('home')}
               className="w-full py-2.5 rounded-lg border border-[#E2E8F0] text-sm font-semibold text-[#475569] cursor-pointer"
             >
               Back to Store
@@ -164,7 +173,7 @@ export const AdminPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => navigate('store')}
+            onClick={() => navigate('home')}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#CBD5E1] text-xs font-semibold cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -187,6 +196,9 @@ export const AdminPage: React.FC = () => {
           { id: 'overview', label: 'Overview', icon: LayoutDashboard },
           { id: 'products', label: `Products (${products.length})`, icon: Package },
           { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingCart },
+          { id: 'reviews', label: `Reviews (${testimonials.length})`, icon: Star },
+          { id: 'blog', label: `Blog (${blogPosts.length})`, icon: BookOpen },
+          { id: 'messages', label: `Messages (${inquiries.length})`, icon: Mail },
           { id: 'settings', label: 'Settings', icon: Settings },
         ].map((t) => (
           <button
@@ -461,6 +473,104 @@ export const AdminPage: React.FC = () => {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* REVIEWS */}
+      {tab === 'reviews' && (
+        <div className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-bold">Customer Testimonials</h3>
+            <button
+              type="button"
+              onClick={() =>
+                saveTestimonial({
+                  id: `rev-${Date.now()}`,
+                  name: 'Verified Customer',
+                  location: 'Jinja',
+                  rating: 5,
+                  comment: 'Lovely quality and fast service from Hijab Link UG!',
+                  date: 'Just now',
+                })
+              }
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Review
+            </button>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {testimonials.map((rev) => (
+              <div key={rev.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex justify-between gap-3">
+                <div>
+                  <div className="font-bold text-sm">{rev.name} <span className="text-xs font-normal text-[#64748B]">• {rev.location}</span></div>
+                  <p className="text-xs text-[#475569] mt-1">“{rev.comment}”</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => deleteTestimonial(rev.id)}
+                  className="p-1.5 text-[#94A3B8] hover:text-[#DC2626] self-start cursor-pointer"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* BLOG */}
+      {tab === 'blog' && (
+        <div className="space-y-3">
+          {blogPosts.map((post) => (
+            <div key={post.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img src={post.image} alt={post.title} className="w-14 h-12 rounded-lg object-cover shrink-0" />
+                <div className="min-w-0">
+                  <div className="font-bold text-sm truncate">{post.title}</div>
+                  <div className="text-xs text-[#64748B]">{post.category} • {post.date}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => deleteBlogPost(post.id)}
+                className="p-2 text-[#94A3B8] hover:text-[#DC2626] cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* MESSAGES (Contact Inquiries) */}
+      {tab === 'messages' && (
+        <div className="space-y-3">
+          {inquiries.length === 0 ? (
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-8 text-center text-sm text-[#64748B]">
+              No contact messages yet. Messages sent from the Contact page appear here.
+            </div>
+          ) : (
+            inquiries.map((inq) => (
+              <div key={inq.id} className="bg-white rounded-xl border border-[#E2E8F0] p-4 space-y-2">
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <div className="font-bold text-sm">{inq.name} • <span className="text-[#0284C7]">{inq.subject}</span></div>
+                    <div className="text-xs text-[#64748B]">{inq.phone} {inq.email ? `• ${inq.email}` : ''}</div>
+                  </div>
+                  {!inq.read && (
+                    <button
+                      type="button"
+                      onClick={() => markInquiryRead(inq.id)}
+                      className="px-2.5 py-1 rounded bg-sky-50 text-[#0284C7] text-[11px] font-bold cursor-pointer"
+                    >
+                      Mark Read
+                    </button>
+                  )}
+                </div>
+                <p className="text-sm text-[#334155]">{inq.message}</p>
+              </div>
+            ))
+          )}
         </div>
       )}
 

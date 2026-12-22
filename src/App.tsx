@@ -10,18 +10,42 @@ import { AccountModal } from './components/AccountModal';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ConciergeStack } from './components/ConciergeStack';
 import { ToastContainer } from './components/ToastContainer';
-import { StorefrontPage } from './pages/StorefrontPage';
+import { HomePage } from './pages/HomePage';
+import { ShopPage } from './pages/ShopPage';
+import { BlogPage } from './pages/BlogPage';
+import { ContactPage } from './pages/ContactPage';
+import { AboutPage, SizeGuidePage, FaqPage } from './pages/InfoPages';
 import { AdminPage } from './pages/AdminPage';
 
 const AppContent: React.FC = () => {
   const { route } = useStore();
 
+  const renderPage = () => {
+    switch (route) {
+      case 'shop':
+        return <ShopPage />;
+      case 'blog':
+        return <BlogPage />;
+      case 'contact':
+        return <ContactPage />;
+      case 'about':
+        return <AboutPage />;
+      case 'size-guide':
+        return <SizeGuidePage />;
+      case 'faq':
+        return <FaqPage />;
+      case 'manage':
+        return <AdminPage />;
+      case 'home':
+      default:
+        return <HomePage />;
+    }
+  };
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden flex flex-col bg-[#F4F7FA] text-[#0F172A] pb-16 md:pb-0">
       <Navbar />
-      <div className="flex-1 w-full min-w-0">
-        {route === 'manage' ? <AdminPage /> : <StorefrontPage />}
-      </div>
+      <div className="flex-1 w-full min-w-0">{renderPage()}</div>
       <Footer />
       <MobileBottomNav />
       <CartDrawer />
@@ -30,7 +54,7 @@ const AppContent: React.FC = () => {
       <WishlistDrawer />
       <AccountModal />
       <ToastContainer />
-      {route === 'store' && <ConciergeStack />}
+      {route !== 'manage' && <ConciergeStack />}
     </div>
   );
 };

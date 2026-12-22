@@ -1,4 +1,4 @@
-import type { CategoryInfo, StoreSettings, Order } from '../types';
+import type { BlogPost, CategoryInfo, Order, StoreSettings, Testimonial } from '../types';
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'Hijab Link UG',
@@ -13,9 +13,9 @@ export const DEFAULT_SETTINGS: StoreSettings = {
   airtelMoneyCode: '410528',
   airtelMoneyName: 'Hijab Link UG',
   announcementText:
-    'Welcome to Hijab Link UG — New Turkish Abayas & Modest Sets In Stock • Free Pickup at 65 Main St, Jinja • Call/WhatsApp +256 705 566 928',
+    'Welcome to Hijab Link UG — New Turkish Abayas, Shoes & Perfumes In Stock • Free Pickup at 65 Main St, Jinja • WhatsApp +256 705 566 928',
   deliveryPolicyText:
-    'Delivery fees are not charged at checkout. After you place your order, our Hijab Link UG support team will call or WhatsApp you to confirm availability and agree on the best delivery fee for your location.',
+    'Delivery fees are not charged at checkout. After you place your order, our Hijab Link UG support team calls or WhatsApps you to confirm availability and agree on the delivery fee for your location.',
   socialInstagram: 'https://www.instagram.com/hijab_link_ug/',
   socialTiktok: 'https://www.tiktok.com/@hijab_link_ug',
 };
@@ -73,6 +73,7 @@ export const HERO_SLIDES = [
   },
 ];
 
+// 8 INDEPENDENT CATEGORIES (Bags & Shoes separated)
 export const CATEGORIES: CategoryInfo[] = [
   {
     id: 'abayas',
@@ -91,26 +92,33 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     id: 'hijabs',
     title: 'Hijabs & Scarves',
-    subtitle: 'Turkish silk, chiffon, jersey & caps',
+    subtitle: 'Headscarves, sharias, silk & underscarves',
     image: '/images/boutique/look-10.jpg',
   },
   {
     id: 'mens',
     title: "Men's Wear",
-    subtitle: 'Gulf thobes, black kanzus & kofis',
+    subtitle: 'Thobes, kanzus & Muslim prayer caps',
     image: '/images/products/mens/simple-thobe-kanzu.jpg',
   },
   {
     id: 'kids',
     title: 'Kids Section',
-    subtitle: 'Girls sharia dresses, boys kanzus & polos',
+    subtitle: 'Girls sharias, boys kanzus & outfits',
     image: '/images/products/kids/qatari-kids-kanzu.jpg',
   },
   {
-    id: 'bags-shoes',
-    title: 'Bags & Footwear',
-    subtitle: 'Clutches, totes, mules & men’s sandals',
+    id: 'bags',
+    title: 'Bags',
+    subtitle: 'Clutches, structured totes & crossbody bags',
     image: '/images/products/bags-shoes/beaded-clutch.jpg',
+  },
+  {
+    id: 'shoes',
+    title: 'Shoes',
+    subtitle: 'Heels, slides, formal & casual footwear',
+    image: '/images/products/bags-shoes/white-kitten-mules.jpg',
+    badge: 'Trending',
   },
   {
     id: 'perfumes-prayer',
@@ -118,6 +126,97 @@ export const CATEGORIES: CategoryInfo[] = [
     subtitle: 'Arabian oud, bakhoor, mats & wall art',
     image: '/images/products/perfumes-prayer/inara-oud.jpg',
     badge: 'Gifts',
+  },
+];
+
+export const SEED_TESTIMONIALS: Testimonial[] = [
+  {
+    id: 'rev-1',
+    name: 'Amina Nabirye',
+    location: 'Jinja Town',
+    rating: 5,
+    comment:
+      'I picked up my Turkish belted abaya right opposite Nabirye City House. The fabric is so breathable and the fitting was exact. Best hijab shop in Jinja!',
+    productTag: 'Belted Leopard Dress',
+    date: '2 weeks ago',
+  },
+  {
+    id: 'rev-2',
+    name: 'Ibrahim Ssemwogerere',
+    location: 'Kampala',
+    rating: 5,
+    comment:
+      'Ordered a Gulf thobe, prayer cap, and Swiss Arabian Inara Oud. Their team called me in 10 minutes to agree on courier delivery and it arrived the very next morning.',
+    productTag: 'Classic Gulf Thobe',
+    date: '1 month ago',
+  },
+  {
+    id: 'rev-3',
+    name: 'Mariam Kagoda',
+    location: 'Iganga',
+    rating: 5,
+    comment:
+      'Got my ivory & burgundy co-ord set and matching beaded clutch for a Kuhingira. Everyone kept asking where I bought my outfit — definitely coming back!',
+    productTag: 'Floral Tunic Set',
+    date: '3 weeks ago',
+  },
+  {
+    id: 'rev-4',
+    name: 'Fatuma Namukose',
+    location: 'Bugembe, Jinja',
+    rating: 5,
+    comment:
+      'Finally a modest boutique that carries nice shoes, bags, kids outfits, AND real oud perfumes all under one roof. Delivery fee negotiation via phone felt very fair.',
+    productTag: 'Ladies Kitten Heels',
+    date: '5 days ago',
+  },
+];
+
+export const SEED_BLOG_POSTS: BlogPost[] = [
+  {
+    id: 'blog-1',
+    title: 'How to Style a Turkish Belted Abaya from Jumuah to Evening',
+    category: 'Style Guide',
+    readTime: '3 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Simple layering tips for pairing structured Turkish dresses with silk hijabs, neutral heels, and statement clutches.',
+    image: '/images/boutique/look-02.jpg',
+    content: [
+      'Turkish belted abayas are one of the most versatile modest silhouettes in Uganda right now. Their structured waist defines shape gently while maintaining full modest coverage.',
+      'For daytime or Jumuah, pair printed dresses with a solid chiffon or jersey hijab in the darkest color of the print (black, espresso, or taupe) and comfortable block heels or flat slides.',
+      'For evening dinners or introductions, swap in a beaded evening clutch, add soft pearl pins, and layer a warm Arabian oud fragrance like Inara Oud or Khamrah Qahwa.',
+    ],
+  },
+  {
+    id: 'blog-2',
+    title: 'Choosing the Right Hijab Fabric for Uganda’s Warm Weather',
+    category: 'Fabric Tips',
+    readTime: '4 min read',
+    date: 'Dec 2026',
+    excerpt:
+      'Chiffon, jersey, silk-touch, or instant jalabibi? Here is how each fabric performs during sunny days in Jinja and Kampala.',
+    image: '/images/boutique/look-07.jpg',
+    content: [
+      'Breathability matters most when dressing modestly all day. Cotton-blend jersey hijabs are our #1 pick for errands, work, and campus because they stay put without slipping.',
+      'For formal events and weddings, Turkish silk-touch chiffon creates an elegant crisp drape — always anchor it with an anti-slip ninja underscarf.',
+      'Keep two everyday neutrals (obsidian black and warm taupe) plus one champagne shawl in your wardrobe and you will always be ready.',
+    ],
+  },
+  {
+    id: 'blog-3',
+    title: 'Eid & Nikah Gift Box Ideas: Oud, Bakhoor & Prayer Mats',
+    category: 'Gifting',
+    readTime: '2 min read',
+    date: 'Nov 2026',
+    excerpt:
+      'Thoughtful Islamic gift combinations for spouses, parents, and friends available right at 65 Main Street, Jinja.',
+    image: '/images/products/perfumes-prayer/inara-oud.jpg',
+    content: [
+      'A velvet padded prayer mat paired with an electric gold bakhoor burner makes an unforgettable housewarming or wedding gift.',
+      'For men, combine a crisp Gulf kanzu/thobe, an embroidered cream kofi cap, and a boxed Arabian oud perfume.',
+      'Message us on WhatsApp (+256 705 566 928) and our Jinja team will gladly help assemble and wrap a custom gift bundle.',
+    ],
   },
 ];
 

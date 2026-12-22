@@ -15,18 +15,12 @@ export const MobileBottomNav: React.FC = () => {
   } = useStore();
 
   const goHome = () => {
-    if (route !== 'store') navigate('store');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigate('home');
   };
 
   const goShop = () => {
     setActiveDepartment('all');
-    if (route !== 'store') {
-      navigate('store');
-      setTimeout(() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }), 100);
-    } else {
-      document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
-    }
+    navigate('shop');
   };
 
   return (
@@ -38,7 +32,9 @@ export const MobileBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={goHome}
-          className="flex flex-col items-center justify-center gap-0.5 text-[#334155] active:text-[#0284C7] cursor-pointer"
+          className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            route === 'home' ? 'text-[#0284C7]' : 'text-[#334155]'
+          }`}
         >
           <Home className="w-5 h-5" />
           <span className="text-[10px] font-semibold">Home</span>
@@ -47,7 +43,9 @@ export const MobileBottomNav: React.FC = () => {
         <button
           type="button"
           onClick={goShop}
-          className="flex flex-col items-center justify-center gap-0.5 text-[#334155] active:text-[#0284C7] cursor-pointer"
+          className={`flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+            route === 'shop' ? 'text-[#0284C7]' : 'text-[#334155]'
+          }`}
         >
           <Store className="w-5 h-5" />
           <span className="text-[10px] font-semibold">Shop</span>

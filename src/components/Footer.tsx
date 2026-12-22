@@ -8,11 +8,18 @@ export const Footer: React.FC = () => {
   const { settings, navigate, setActiveDepartment } = useStore();
 
   const handleDept = (
-    dept: 'abayas' | 'bridal' | 'hijabs' | 'mens' | 'kids' | 'bags-shoes' | 'perfumes-prayer'
+    dept:
+      | 'abayas'
+      | 'bridal'
+      | 'hijabs'
+      | 'mens'
+      | 'kids'
+      | 'bags'
+      | 'shoes'
+      | 'perfumes-prayer'
   ) => {
     setActiveDepartment(dept);
-    navigate('store');
-    setTimeout(() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }), 100);
+    navigate('shop');
   };
 
   return (
@@ -77,10 +84,11 @@ export const Footer: React.FC = () => {
                 { id: 'abayas', label: 'Abayas & Dresses' },
                 { id: 'bridal', label: 'Bridal & Co-ords' },
                 { id: 'hijabs', label: 'Hijabs & Scarves' },
-                { id: 'mens', label: "Men's Thobes & Kofis" },
+                { id: 'mens', label: "Men's Wear" },
                 { id: 'kids', label: 'Kids Section' },
-                { id: 'bags-shoes', label: 'Bags & Footwear' },
-                { id: 'perfumes-prayer', label: 'Perfumes & Prayer Goods' },
+                { id: 'bags', label: 'Bags' },
+                { id: 'shoes', label: 'Shoes' },
+                { id: 'perfumes-prayer', label: 'Perfumes & Prayer' },
               ].map((d) => (
                 <li key={d.id}>
                   <button
@@ -93,7 +101,8 @@ export const Footer: React.FC = () => {
                           | 'hijabs'
                           | 'mens'
                           | 'kids'
-                          | 'bags-shoes'
+                          | 'bags'
+                          | 'shoes'
                           | 'perfumes-prayer'
                       )
                     }

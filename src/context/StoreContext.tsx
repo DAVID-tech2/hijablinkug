@@ -10,35 +10,70 @@ import {
 } from 'firebase/firestore';
 import {
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   onAuthStateChanged,
   type User,
 } from 'firebase/auth';
 import type {
+  AppRoute,
+  BlogPost,
   CartItem,
+  CollectionFilter,
+  ContactInquiry,
   DeliveryMethod,
   DepartmentId,
   Order,
   OrderStatus,
   Product,
   StoreSettings,
+  Testimonial,
 } from '../types';
 import { SEED_PRODUCTS } from '../data/products';
-import { DEFAULT_SETTINGS, SEED_ORDERS } from '../data/store';
-import { auth, db, isFirebaseConfigured } from '../services/firebase';
+import {
+  DEFAULT_SETTINGS,
+  SEED_BLOG_POSTS,
+  SEED_ORDERS,
+  SEED_TESTIMONIALS,
+} from '../data/store';
+import { auth, db, googleProvider, isFirebaseConfigured } from '../services/firebase';
 
 const STORAGE_KEYS = {
-  products: 'hl_products_v2',
-  orders: 'hl_orders_v2',
-  settings: 'hl_settings_v2',
-  cart: 'hl_cart_v2',
-  wishlist: 'hl_wishlist_v2',
-  sessionAdmin: 'hl_session_v2',
+  products: 'hl_products_v3',
+  orders: 'hl_orders_v3',
+  settings: 'hl_settings_v3',
+  cart: 'hl_cart_v3',
+  wishlist: 'hl_wishlist_v3',
+  testimonials: 'hl_testimonials_v3',
+  blog: 'hl_blog_v3',
+  inquiries: 'hl_inquiries_v3',
+  sessionAdmin: 'hl_session_v3',
 };
 
-// Configured admin credentials (checked via Firebase Auth when keys are set,
-// or fallback email match when testing before Firebase Web API key is added)
 const ADMIN_EMAILS = ['admin@hijablinkug.com', 'hijablinkug@gmail.com'];
+
+const ROUTE_PATHS: Record<AppRoute, string> = {
+  home: '/',
+  shop: '/shop',
+  blog: '/blog',
+  contact: '/contact',
+  about: '/about',
+  'size-guide': '/size-guide',
+  faq: '/faq',
+  manage: '/manage',
+};
+
+function pathToRoute(pathname: string): AppRoute {
+  if (pathname.startsWith('/admin') || pathname.startsWith('/manage')) return 'manage';
+  if (pathname.startsWith('/shop')) return 'shop';
+  if (pathname.startsWith('/blog')) return 'blog';
+  if (pathname.startsWith('/contact')) return 'contact';
+  if (pathname.startsWith('/about')) return 'about';
+  if (pathname.startsWith('/size-guide')) return 'size-guide';
+  if (pathname.startsWith('/faq')) return 'faq';
+  return 'home';
+}
 
 export interface ToastMessage {
   id: string;
@@ -50,6 +85,9 @@ interface StoreContextValue {
   products: Product[];
   orders: Order[];
   settings: StoreSettings;
+  testimonials: Testimonial[];
+  blogPosts: BlogPost[];
+  inquiries: ContactInquiry[];
   cart: CartItem[];
   wishlistIds: string[];
   toggleWishlist: (id: string) => void;
@@ -58,25 +96,29 @@ interface StoreContextValue {
   cartCount: number;
   cartSubtotal: number;
   cartTotal: number;
-  // Cart ops
   addToCart: (product: Product, size: string, color: string, quantity?: number) => void;
   updateCartQty: (key: string, delta: number) => void;
   removeFromCart: (key: string) => void;
   clearCart: () => void;
-  // Product ops
   saveProduct: (product: Product) => Promise<void>;
   deleteProduct: (id: string) => Promise<void>;
-  seedDatabase: () => Promise<void>;
-  // Order ops
   placeOrder: (order: Order) => Promise<void>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<void>;
-  // Settings ops
   updateSettings: (next: StoreSettings) => Promise<void>;
-  // Navigation / UI
-  route: 'store' | 'manage';
-  navigate: (r: 'store' | 'manage') => void;
+  saveTestimonial: (t: Testimonial) => Promise<void>;
+  deleteTestimonial: (id: string) => Promise<void>;
+  saveBlogPost: (b: BlogPost) => Promise<void>;
+  deleteBlogPost: (id: string) => Promise<void>;
+  submitInquiry: (inq: ContactInquiry) => Promise<void>;
+  markInquiryRead: (id: string) => void;
+  route: AppRoute;
+  navigate: (r: AppRoute) => void;
   activeDepartment: DepartmentId;
   setActiveDepartment: (d: DepartmentId) => void;
+  collectionFilter: CollectionFilter;
+  setCollectionFilter: (c: CollectionFilter) => void;
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
   isCartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   isWishlistOpen: boolean;
@@ -91,16 +133,15 @@ interface StoreContextValue {
   setDetailProduct: (p: Product | null) => void;
   isConciergeOpen: boolean;
   setConciergeOpen: (open: boolean) => void;
-  // Auth
   currentUser: User | null;
   sessionEmail: string | null;
   isManagerAuthenticated: boolean;
-  signInAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string; isManager?: boolean }>;
+  signInAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signUpAccount: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  signInWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   signOutAccount: () => Promise<void>;
-  // Toast
   toasts: ToastMessage[];
   showToast: (title: string, type?: 'success' | 'info' | 'error') => void;
-  loading: boolean;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -124,6 +165,15 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [settings, setSettings] = useState<StoreSettings>(() =>
     loadJson<StoreSettings>(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
   );
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(() =>
+    loadJson<Testimonial[]>(STORAGE_KEYS.testimonials, SEED_TESTIMONIALS)
+  );
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() =>
+    loadJson<BlogPost[]>(STORAGE_KEYS.blog, SEED_BLOG_POSTS)
+  );
+  const [inquiries, setInquiries] = useState<ContactInquiry[]>(() =>
+    loadJson<ContactInquiry[]>(STORAGE_KEYS.inquiries, [])
+  );
   const [cart, setCart] = useState<CartItem[]>(() =>
     loadJson<CartItem[]>(STORAGE_KEYS.cart, [])
   );
@@ -131,14 +181,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     loadJson<string[]>(STORAGE_KEYS.wishlist, [])
   );
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('jinja_pickup');
-  const [route, setRoute] = useState<'store' | 'manage'>(() =>
-    window.location.pathname.startsWith('/admin') ||
-    window.location.pathname.startsWith('/manage') ||
-    window.location.hash === '#/manage'
-      ? 'manage'
-      : 'store'
-  );
+  const [route, setRoute] = useState<AppRoute>(() => pathToRoute(window.location.pathname));
   const [activeDepartment, setActiveDepartment] = useState<DepartmentId>('all');
+  const [collectionFilter, setCollectionFilter] = useState<CollectionFilter>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [isCartOpen, setCartOpen] = useState(false);
   const [isWishlistOpen, setWishlistOpen] = useState(false);
   const [isCheckoutOpen, setCheckoutOpen] = useState(false);
@@ -151,7 +197,6 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.getItem(STORAGE_KEYS.sessionAdmin)
   );
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
-  const [loading, setLoading] = useState(false);
 
   const showToast = useCallback((title: string, type: 'success' | 'info' | 'error' = 'success') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -161,38 +206,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, 3000);
   }, []);
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
-  }, [products]);
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
-  }, [orders]);
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
-  }, [settings]);
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
-  }, [cart]);
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlistIds));
-  }, [wishlistIds]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products)); }, [products]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders)); }, [orders]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings)); }, [settings]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.testimonials, JSON.stringify(testimonials)); }, [testimonials]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.blog, JSON.stringify(blogPosts)); }, [blogPosts]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.inquiries, JSON.stringify(inquiries)); }, [inquiries]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlistIds)); }, [wishlistIds]);
 
   useEffect(() => {
-    const onPop = () => {
-      setRoute(
-        window.location.pathname.startsWith('/admin') ||
-          window.location.pathname.startsWith('/manage')
-          ? 'manage'
-          : 'store'
-      );
-    };
+    const onPop = () => setRoute(pathToRoute(window.location.pathname));
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const navigate = useCallback((r: 'store' | 'manage') => {
+  const navigate = useCallback((r: AppRoute) => {
     setRoute(r);
-    const target = r === 'manage' ? '/manage' : '/';
+    const target = ROUTE_PATHS[r];
     if (window.location.pathname !== target) {
       window.history.pushState({}, '', target);
     }
@@ -203,7 +234,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!auth) return;
     return onAuthStateChanged(auth, (u) => {
       setCurrentUser(u);
-      if (u?.email) setSessionEmail(u.email);
+      if (u?.email) {
+        setSessionEmail(u.email.toLowerCase());
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, u.email.toLowerCase());
+      }
     });
   }, []);
 
@@ -212,12 +246,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!db) return;
     let active = true;
     (async () => {
-      setLoading(true);
       try {
         const prodSnap = await getDocs(collection(db, 'products'));
-        if (active && !prodSnap.empty) {
-          setProducts(prodSnap.docs.map((d) => d.data() as Product));
-        }
+        if (active && !prodSnap.empty) setProducts(prodSnap.docs.map((d) => d.data() as Product));
         const orderSnap = await getDocs(collection(db, 'orders'));
         if (active && !orderSnap.empty) {
           const list = orderSnap.docs.map((d) => d.data() as Order);
@@ -225,58 +256,46 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setOrders(list);
         }
         const settingsDoc = await getDoc(doc(db, 'settings', 'store'));
-        if (active && settingsDoc.exists()) {
-          setSettings(settingsDoc.data() as StoreSettings);
-        }
+        if (active && settingsDoc.exists()) setSettings(settingsDoc.data() as StoreSettings);
+        const revSnap = await getDocs(collection(db, 'testimonials'));
+        if (active && !revSnap.empty) setTestimonials(revSnap.docs.map((d) => d.data() as Testimonial));
+        const blogSnap = await getDocs(collection(db, 'blog'));
+        if (active && !blogSnap.empty) setBlogPosts(blogSnap.docs.map((d) => d.data() as BlogPost));
       } catch {
-        // silently use local catalog
-      } finally {
-        if (active) setLoading(false);
+        // silent fallback
       }
     })();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
-  const toggleWishlist = useCallback(
-    (id: string) => {
-      setWishlistIds((prev) => {
-        const exists = prev.includes(id);
-        showToast(exists ? 'Removed from saved items' : 'Saved to wishlist', 'info');
-        return exists ? prev.filter((x) => x !== id) : [...prev, id];
-      });
-    },
-    [showToast]
-  );
+  const toggleWishlist = useCallback((id: string) => {
+    setWishlistIds((prev) => {
+      const exists = prev.includes(id);
+      showToast(exists ? 'Removed from favorites' : 'Saved to favorites', 'info');
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    });
+  }, [showToast]);
 
-  // Delivery fee is agreed with the support team AFTER placing the order
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const cartSubtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const cartTotal = cartSubtotal;
 
-  const addToCart = useCallback(
-    (product: Product, size: string, color: string, quantity = 1) => {
-      const key = `${product.id}__${size}__${color}`;
-      setCart((prev) => {
-        const existing = prev.find((i) => i.key === key);
-        if (existing) {
-          return prev.map((i) =>
-            i.key === key ? { ...i, quantity: Math.min(product.stock || 99, i.quantity + quantity) } : i
-          );
-        }
-        return [...prev, { key, product, size, color, quantity }];
-      });
-      showToast(`Added "${product.name}" to your bag`, 'success');
-    },
-    [showToast]
-  );
+  const addToCart = useCallback((product: Product, size: string, color: string, quantity = 1) => {
+    const key = `${product.id}__${size}__${color}`;
+    setCart((prev) => {
+      const existing = prev.find((i) => i.key === key);
+      if (existing) {
+        return prev.map((i) =>
+          i.key === key ? { ...i, quantity: Math.min(product.stock || 99, i.quantity + quantity) } : i
+        );
+      }
+      return [...prev, { key, product, size, color, quantity }];
+    });
+    showToast(`Added "${product.name}" to cart`, 'success');
+  }, [showToast]);
 
   const updateCartQty = useCallback((key: string, delta: number) => {
     setCart((prev) =>
-      prev
-        .map((i) => (i.key === key ? { ...i, quantity: i.quantity + delta } : i))
-        .filter((i) => i.quantity > 0)
+      prev.map((i) => (i.key === key ? { ...i, quantity: i.quantity + delta } : i)).filter((i) => i.quantity > 0)
     );
   }, []);
 
@@ -286,159 +305,158 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const clearCart = useCallback(() => setCart([]), []);
 
-  const saveProduct = useCallback(
-    async (product: Product) => {
-      setProducts((prev) => {
-        const exists = prev.some((p) => p.id === product.id);
-        return exists ? prev.map((p) => (p.id === product.id ? product : p)) : [product, ...prev];
-      });
-      if (db) {
-        try {
-          await setDoc(doc(db, 'products', product.id), product);
-        } catch {
-          // ignore
-        }
-      }
-      showToast(`Saved "${product.name}"`, 'success');
-    },
-    [showToast]
-  );
-
-  const deleteProduct = useCallback(
-    async (id: string) => {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-      if (db) {
-        try {
-          await deleteDoc(doc(db, 'products', id));
-        } catch {
-          // ignore
-        }
-      }
-      showToast('Item removed from catalog', 'info');
-    },
-    [showToast]
-  );
-
-  const seedDatabase = useCallback(async () => {
-    setProducts(SEED_PRODUCTS);
-    setOrders(SEED_ORDERS);
-    setSettings(DEFAULT_SETTINGS);
-    if (db) {
-      try {
-        await Promise.all(SEED_PRODUCTS.map((p) => setDoc(doc(db!, 'products', p.id), p)));
-        await setDoc(doc(db, 'settings', 'store'), DEFAULT_SETTINGS);
-      } catch {
-        // ignore
-      }
-    }
-    showToast('Catalog refreshed with boutique collection', 'success');
+  const saveProduct = useCallback(async (product: Product) => {
+    setProducts((prev) =>
+      prev.some((p) => p.id === product.id) ? prev.map((p) => (p.id === product.id ? product : p)) : [product, ...prev]
+    );
+    if (db) await setDoc(doc(db, 'products', product.id), product).catch(() => {});
+    showToast(`Saved "${product.name}"`, 'success');
   }, [showToast]);
 
-  const placeOrder = useCallback(
-    async (order: Order) => {
-      setOrders((prev) => [order, ...prev]);
-      setProducts((prev) =>
-        prev.map((p) => {
-          const ordered = order.items.find((i) => i.productId === p.id);
-          if (!ordered) return p;
-          return { ...p, stock: Math.max(0, p.stock - ordered.quantity) };
-        })
-      );
-      if (db) {
-        try {
-          await setDoc(doc(db, 'orders', order.id), order);
-        } catch {
-          // ignore
-        }
-      }
-      clearCart();
-      showToast(`Order ${order.id} placed! Our team will contact you shortly.`, 'success');
-    },
-    [clearCart, showToast]
-  );
+  const deleteProduct = useCallback(async (id: string) => {
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+    if (db) await deleteDoc(doc(db, 'products', id)).catch(() => {});
+    showToast('Product deleted', 'info');
+  }, [showToast]);
 
-  const updateOrderStatus = useCallback(
-    async (orderId: string, status: OrderStatus) => {
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
-      if (db) {
-        try {
-          await updateDoc(doc(db, 'orders', orderId), { status });
-        } catch {
-          // ignore
-        }
-      }
-      showToast(`Order ${orderId} updated to ${status}`, 'info');
-    },
-    [showToast]
-  );
+  const placeOrder = useCallback(async (order: Order) => {
+    setOrders((prev) => [order, ...prev]);
+    setProducts((prev) =>
+      prev.map((p) => {
+        const ordered = order.items.find((i) => i.productId === p.id);
+        return ordered ? { ...p, stock: Math.max(0, p.stock - ordered.quantity) } : p;
+      })
+    );
+    if (db) await setDoc(doc(db, 'orders', order.id), order).catch(() => {});
+    clearCart();
+    showToast(`Order ${order.id} placed!`, 'success');
+  }, [clearCart, showToast]);
 
-  const updateSettings = useCallback(
-    async (next: StoreSettings) => {
-      setSettings(next);
-      if (db) {
-        try {
-          await setDoc(doc(db, 'settings', 'store'), next);
-        } catch {
-          // ignore
-        }
-      }
-      showToast('Store settings saved', 'success');
-    },
-    [showToast]
-  );
+  const updateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)));
+    if (db) await updateDoc(doc(db, 'orders', orderId), { status }).catch(() => {});
+    showToast(`Order ${orderId} updated`, 'info');
+  }, [showToast]);
+
+  const updateSettings = useCallback(async (next: StoreSettings) => {
+    setSettings(next);
+    if (db) await setDoc(doc(db, 'settings', 'store'), next).catch(() => {});
+    showToast('Settings saved', 'success');
+  }, [showToast]);
+
+  const saveTestimonial = useCallback(async (t: Testimonial) => {
+    setTestimonials((prev) =>
+      prev.some((x) => x.id === t.id) ? prev.map((x) => (x.id === t.id ? t : x)) : [t, ...prev]
+    );
+    if (db) await setDoc(doc(db, 'testimonials', t.id), t).catch(() => {});
+    showToast('Review saved', 'success');
+  }, [showToast]);
+
+  const deleteTestimonial = useCallback(async (id: string) => {
+    setTestimonials((prev) => prev.filter((x) => x.id !== id));
+    if (db) await deleteDoc(doc(db, 'testimonials', id)).catch(() => {});
+    showToast('Review removed', 'info');
+  }, [showToast]);
+
+  const saveBlogPost = useCallback(async (b: BlogPost) => {
+    setBlogPosts((prev) =>
+      prev.some((x) => x.id === b.id) ? prev.map((x) => (x.id === b.id ? b : x)) : [b, ...prev]
+    );
+    if (db) await setDoc(doc(db, 'blog', b.id), b).catch(() => {});
+    showToast('Article saved', 'success');
+  }, [showToast]);
+
+  const deleteBlogPost = useCallback(async (id: string) => {
+    setBlogPosts((prev) => prev.filter((x) => x.id !== id));
+    if (db) await deleteDoc(doc(db, 'blog', id)).catch(() => {});
+    showToast('Article deleted', 'info');
+  }, [showToast]);
+
+  const submitInquiry = useCallback(async (inq: ContactInquiry) => {
+    setInquiries((prev) => [inq, ...prev]);
+    if (db) await setDoc(doc(db, 'inquiries', inq.id), inq).catch(() => {});
+    showToast('Message sent! We will respond shortly.', 'success');
+  }, [showToast]);
+
+  const markInquiryRead = useCallback((id: string) => {
+    setInquiries((prev) => prev.map((i) => (i.id === id ? { ...i, read: true } : i)));
+  }, []);
 
   const isManagerAuthenticated = Boolean(
     (currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase())) ||
       (sessionEmail && ADMIN_EMAILS.includes(sessionEmail.toLowerCase()))
   );
 
-  const signInAccount = useCallback(
-    async (email: string, password: string) => {
-      const normalized = email.trim().toLowerCase();
-      if (!normalized || !password.trim()) {
-        return { ok: false, error: 'Please enter both your email and password.' };
-      }
+  const signInAccount = useCallback(async (email: string, password: string) => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized || !password.trim()) return { ok: false, error: 'Enter email and password.' };
 
-      if (isFirebaseConfigured && auth) {
-        try {
-          const cred = await signInWithEmailAndPassword(auth, normalized, password);
-          const mail = cred.user.email?.toLowerCase() || normalized;
-          setSessionEmail(mail);
-          localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
-          const isManager = ADMIN_EMAILS.includes(mail);
-          showToast('Signed in successfully', 'success');
-          return { ok: true, isManager };
-        } catch {
-          return { ok: false, error: 'Invalid email or password. Please try again.' };
-        }
-      }
-
-      // Local verification when Firebase Web API key has not been populated yet
-      if (ADMIN_EMAILS.includes(normalized) && password.length >= 6) {
-        setSessionEmail(normalized);
-        localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
+    if (isFirebaseConfigured && auth) {
+      try {
+        const cred = await signInWithEmailAndPassword(auth, normalized, password);
+        const mail = cred.user.email?.toLowerCase() || normalized;
+        setSessionEmail(mail);
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
         showToast('Signed in successfully', 'success');
-        return { ok: true, isManager: true };
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Invalid email or password.' };
       }
+    }
 
-      // Regular customer sign-in
-      if (normalized.includes('@') && password.length >= 6) {
-        setSessionEmail(normalized);
-        localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
-        showToast('Welcome back to Hijab Link UG', 'success');
-        return { ok: true, isManager: false };
+    if (normalized.includes('@') && password.length >= 6) {
+      setSessionEmail(normalized);
+      localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
+      showToast('Signed in successfully', 'success');
+      return { ok: true };
+    }
+    return { ok: false, error: 'Enter a valid email and password (6+ characters).' };
+  }, [showToast]);
+
+  const signUpAccount = useCallback(async (email: string, password: string) => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized || password.length < 6) {
+      return { ok: false, error: 'Use a valid email and password (at least 6 characters).' };
+    }
+    if (isFirebaseConfigured && auth) {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, normalized, password);
+        const mail = cred.user.email?.toLowerCase() || normalized;
+        setSessionEmail(mail);
+        localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
+        showToast('Account created! Welcome to Hijab Link UG.', 'success');
+        return { ok: true };
+      } catch {
+        return { ok: false, error: 'Could not create account (email may already be in use).' };
       }
+    }
+    setSessionEmail(normalized);
+    localStorage.setItem(STORAGE_KEYS.sessionAdmin, normalized);
+    showToast('Account created!', 'success');
+    return { ok: true };
+  }, [showToast]);
 
-      return { ok: false, error: 'Please check your email and password (minimum 6 characters).' };
-    },
-    [showToast]
-  );
+  const signInWithGoogle = useCallback(async () => {
+    if (!isFirebaseConfigured || !auth) {
+      return { ok: false, error: 'Google Sign-In activates once VITE_FIREBASE_API_KEY is added.' };
+    }
+    try {
+      const cred = await signInWithPopup(auth, googleProvider);
+      const mail = cred.user.email?.toLowerCase() || '';
+      setSessionEmail(mail);
+      localStorage.setItem(STORAGE_KEYS.sessionAdmin, mail);
+      showToast('Signed in with Google', 'success');
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Google sign-in was cancelled or failed.' };
+    }
+  }, [showToast]);
 
   const signOutAccount = useCallback(async () => {
     setSessionEmail(null);
     localStorage.removeItem(STORAGE_KEYS.sessionAdmin);
     if (auth) await signOut(auth).catch(() => {});
-    if (route === 'manage') navigate('store');
+    if (route === 'manage') navigate('home');
     showToast('Signed out', 'info');
   }, [navigate, route, showToast]);
 
@@ -448,6 +466,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         products,
         orders,
         settings,
+        testimonials,
+        blogPosts,
+        inquiries,
         cart,
         wishlistIds,
         toggleWishlist,
@@ -455,21 +476,30 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setDeliveryMethod,
         cartCount,
         cartSubtotal,
-        cartTotal,
+        cartTotal: cartSubtotal,
         addToCart,
         updateCartQty,
         removeFromCart,
         clearCart,
         saveProduct,
         deleteProduct,
-        seedDatabase,
         placeOrder,
         updateOrderStatus,
         updateSettings,
+        saveTestimonial,
+        deleteTestimonial,
+        saveBlogPost,
+        deleteBlogPost,
+        submitInquiry,
+        markInquiryRead,
         route,
         navigate,
         activeDepartment,
         setActiveDepartment,
+        collectionFilter,
+        setCollectionFilter,
+        searchQuery,
+        setSearchQuery,
         isCartOpen,
         setCartOpen,
         isWishlistOpen,
@@ -488,10 +518,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         sessionEmail,
         isManagerAuthenticated,
         signInAccount,
+        signUpAccount,
+        signInWithGoogle,
         signOutAccount,
         toasts,
         showToast,
-        loading,
       }}
     >
       {children}

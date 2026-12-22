@@ -96,9 +96,12 @@ function localFallback(
   } else if (q.includes('kid') || q.includes('boy') || q.includes('girl')) {
     pool = pool.filter((p) => p.category === 'kids');
     topic = 'kids outfits';
-  } else if (q.includes('bag') || q.includes('clutch') || q.includes('shoe') || q.includes('mule') || q.includes('sandal')) {
-    pool = pool.filter((p) => p.category === 'bags-shoes');
-    topic = 'bags & footwear';
+  } else if (q.includes('bag') || q.includes('clutch') || q.includes('tote')) {
+    pool = pool.filter((p) => p.category === 'bags');
+    topic = 'bags & clutches';
+  } else if (q.includes('shoe') || q.includes('mule') || q.includes('heel') || q.includes('sandal') || q.includes('loafer') || q.includes('flat')) {
+    pool = pool.filter((p) => p.category === 'shoes');
+    topic = 'shoes & footwear';
   } else if (q.includes('perfume') || q.includes('oud') || q.includes('bakhoor') || q.includes('prayer') || q.includes('mat')) {
     pool = pool.filter((p) => p.category === 'perfumes-prayer');
     topic = 'perfumes & prayer items';

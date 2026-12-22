@@ -894,7 +894,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-27",
     "name": "Beaded Gold Evening Clutch Bag",
-    "category": "bags-shoes",
+    "category": "bags",
     "price": 95000,
     "compareAtPrice": 120000,
     "description": "A very statement and significant evening clutch bag",
@@ -926,7 +926,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-28",
     "name": "Structured Luxury Midi Tote Bag",
-    "category": "bags-shoes",
+    "category": "bags",
     "price": 165000,
     "compareAtPrice": 250000,
     "description": "Strathberry Midi Tote in a burgundy, navy, and vanilla tri-colour leather finish",
@@ -958,7 +958,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-29",
     "name": "Bailee Caramel Crossbody Bag",
-    "category": "bags-shoes",
+    "category": "bags",
     "price": 58000,
     "compareAtPrice": 75000,
     "description": "Versatile Carrying Options: It comes equipped with a short gold-toned accent chain loop for shoulder...",
@@ -990,7 +990,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-30",
     "name": "Croc-Textured Kitten Heel Mules",
-    "category": "bags-shoes",
+    "category": "shoes",
     "price": 120000,
     "compareAtPrice": 145000,
     "description": "Statement boutique accessories selected to finish every modest outfit with understated luxury — from evening clutches to structured totes and refined footwear.",
@@ -1026,7 +1026,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-31",
     "name": "Crystal Mesh Luxury Mule Heels",
-    "category": "bags-shoes",
+    "category": "shoes",
     "price": 120000,
     "compareAtPrice": 155000,
     "description": "070*********\nCall/ WhatsApp\nWe deliver now.\nFast and safe delivery service",
@@ -1058,7 +1058,7 @@ export const SEED_PRODUCTS: Product[] = [
   {
     "id": "hl-32",
     "name": "Men’s Cross-Strap Leather Sandals",
-    "category": "bags-shoes",
+    "category": "shoes",
     "price": 145000,
     "compareAtPrice": 185000,
     "description": "Original Classic Tomford Crossed designer sandals available",
@@ -1323,5 +1323,424 @@ export const SEED_PRODUCTS: Product[] = [
     "rating": 4.8,
     "reviewsCount": 38,
     "source": "Central Division"
+  },
+  {
+    "id": "hl-41",
+    "name": "Men’s Leather Slip-On Loafers",
+    "category": "shoes",
+    "price": 145000,
+    "compareAtPrice": 180000,
+    "description": "Smart casual leather slip-on loafers ideal for Jumuah, office, and weekend wear.",
+    "fabricOrNotes": "Smooth faux/genuine leather • Cushioned insole",
+    "image": "/images/products/shoes/ext-41.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-41.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Brown",
+        "hex": "#5C4033"
+      }
+    ],
+    "stock": 9,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 22
+  },
+  {
+    "id": "hl-42",
+    "name": "Minimalist Men’s Casual Slip-On Sneakers",
+    "category": "shoes",
+    "price": 95000,
+    "compareAtPrice": 120000,
+    "description": "Lightweight everyday casual slip-on sneakers pairing cleanly with thobes or smart casual wear.",
+    "fabricOrNotes": "Breathable canvas & rubber sole",
+    "image": "/images/products/shoes/ext-42.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-42.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44"
+    ],
+    "colors": [
+      {
+        "name": "Charcoal",
+        "hex": "#334155"
+      },
+      {
+        "name": "White",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "stock": 12,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.6,
+    "reviewsCount": 15
+  },
+  {
+    "id": "hl-44",
+    "name": "Men’s Formal Wooden-Sole Dress Shoes",
+    "category": "shoes",
+    "price": 115000,
+    "compareAtPrice": 150000,
+    "description": "Polished classic formal shoes crafted for weddings, Nikah ceremonies, and business attire.",
+    "fabricOrNotes": "Glossy dress leather • Durable sole",
+    "image": "/images/products/shoes/ext-44.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-44.jpg"
+    ],
+    "sizes": [
+      "40",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45"
+    ],
+    "colors": [
+      {
+        "name": "Obsidian",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 7,
+    "featured": true,
+    "isNew": false,
+    "rating": 4.7,
+    "reviewsCount": 19
+  },
+  {
+    "id": "hl-46",
+    "name": "Ladies Square-Toe Flat Slide Sandals",
+    "category": "shoes",
+    "price": 65000,
+    "compareAtPrice": 85000,
+    "description": "Chic minimalist square-toe slides — effortless everyday comfort with abayas and maxi dresses.",
+    "fabricOrNotes": "Soft padded leatherette strap",
+    "image": "/images/products/shoes/ext-46.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-46.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Nude",
+        "hex": "#D4B89B"
+      },
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 14,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 31
+  },
+  {
+    "id": "hl-47",
+    "name": "Ladies Classic Everyday Comfort Flats",
+    "category": "shoes",
+    "price": 78000,
+    "compareAtPrice": 100000,
+    "description": "Soft cushioned everyday slip-on shoes built for long days on your feet.",
+    "fabricOrNotes": "Flexible soft upper • Anti-slip sole",
+    "image": "/images/products/shoes/ext-47.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-47.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Ivory",
+        "hex": "#FAF9F6"
+      },
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 10,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 18
+  },
+  {
+    "id": "hl-48",
+    "name": "Bow Slingback Block Heel Pumps",
+    "category": "shoes",
+    "price": 155000,
+    "compareAtPrice": 195000,
+    "description": "Graceful slingback block heels with bow accent — ideal for Nikah, Kuhingira, and formal events.",
+    "fabricOrNotes": "Low-to-mid stable block heel",
+    "image": "/images/products/shoes/ext-48.jpg",
+    "gallery": [
+      "/images/products/shoes/ext-48.jpg"
+    ],
+    "sizes": [
+      "37",
+      "38",
+      "39",
+      "40",
+      "41"
+    ],
+    "colors": [
+      {
+        "name": "Cream",
+        "hex": "#F5EFE0"
+      },
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 6,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 27
+  },
+  {
+    "id": "hl-51",
+    "name": "Boys 4-Piece Sky Blue Smart Outfit Set",
+    "category": "kids",
+    "price": 85000,
+    "compareAtPrice": 110000,
+    "description": "Adorable 4-piece smart occasion outfit set for boys aged 1 to 6 years — crisp and Eid-ready.",
+    "fabricOrNotes": "Soft breathable cotton blend",
+    "image": "/images/products/kids/ext-51.jpg",
+    "gallery": [
+      "/images/products/kids/ext-51.jpg"
+    ],
+    "sizes": [
+      "1-2 Yrs",
+      "2-3 Yrs",
+      "3-4 Yrs",
+      "5-6 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "hex": "#0EA5E9"
+      }
+    ],
+    "stock": 10,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 21
+  },
+  {
+    "id": "hl-52",
+    "name": "Boys 4-Piece Classic Celebration Set",
+    "category": "kids",
+    "price": 85000,
+    "compareAtPrice": 105000,
+    "description": "Complete neat boys celebration set tailored for comfort during Eid, birthdays, and family events.",
+    "fabricOrNotes": "Cotton blend • Easy wash",
+    "image": "/images/products/kids/ext-52.jpg",
+    "gallery": [
+      "/images/products/kids/ext-52.jpg"
+    ],
+    "sizes": [
+      "1-2 Yrs",
+      "2-3 Yrs",
+      "3-4 Yrs",
+      "5-6 Yrs"
+    ],
+    "colors": [
+      {
+        "name": "Beige & White",
+        "hex": "#E5D9C3"
+      }
+    ],
+    "stock": 8,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 14
+  },
+  {
+    "id": "hl-53",
+    "name": "Classic Silk-Touch Modest Headscarf",
+    "category": "hijabs",
+    "price": 32000,
+    "compareAtPrice": 45000,
+    "description": "Generously sized soft headscarf that drapes effortlessly without slipping — ideal for daily wear or occasions.",
+    "fabricOrNotes": "Silk-touch chiffon blend",
+    "image": "/images/products/hijabs/ext-53.jpg",
+    "gallery": [
+      "/images/products/hijabs/ext-53.jpg"
+    ],
+    "sizes": [
+      "Free Size"
+    ],
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "hex": "#0EA5E9"
+      },
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Cream",
+        "hex": "#FAF9F6"
+      }
+    ],
+    "stock": 22,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 34
+  },
+  {
+    "id": "hl-54",
+    "name": "Happie Fresh Scents Perfume (100ml)",
+    "category": "perfumes-prayer",
+    "price": 35000,
+    "compareAtPrice": 48000,
+    "description": "Light, refreshing everyday scent suitable for layering with your favorite oud oil.",
+    "fabricOrNotes": "100ml Eau de Parfum",
+    "image": "/images/products/perfumes-prayer/ext-54.jpg",
+    "gallery": [
+      "/images/products/perfumes-prayer/ext-54.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Clear Sky",
+        "hex": "#38BDF8"
+      }
+    ],
+    "stock": 16,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.6,
+    "reviewsCount": 12
+  },
+  {
+    "id": "hl-55",
+    "name": "Lattafa Bade’e Al Oud EDP (100ml)",
+    "category": "perfumes-prayer",
+    "price": 150000,
+    "compareAtPrice": 185000,
+    "description": "Warm, spicy, woody Arabian unisex fragrance with remarkable longevity and gift-worthy box.",
+    "fabricOrNotes": "100ml Original Arabian EDP",
+    "image": "/images/products/perfumes-prayer/ext-55.jpg",
+    "gallery": [
+      "/images/products/perfumes-prayer/ext-55.jpg"
+    ],
+    "sizes": [
+      "100ml"
+    ],
+    "colors": [
+      {
+        "name": "Obsidian Gold",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 9,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.9,
+    "reviewsCount": 41
+  },
+  {
+    "id": "hl-56",
+    "name": "Panel Flap Top-Handle Crossbody Bag",
+    "category": "bags",
+    "price": 88000,
+    "compareAtPrice": 115000,
+    "description": "Structured top-handle bag with detachable crossbody strap — fits phone, wallet, and perfume essentials.",
+    "fabricOrNotes": "Structured vegan leather • Gold clasp",
+    "image": "/images/products/bags/ext-56.jpg",
+    "gallery": [
+      "/images/products/bags/ext-56.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      },
+      {
+        "name": "Cream",
+        "hex": "#F5EFE0"
+      }
+    ],
+    "stock": 11,
+    "featured": true,
+    "isNew": true,
+    "rating": 4.8,
+    "reviewsCount": 17
+  },
+  {
+    "id": "hl-57",
+    "name": "Classic Mini Top-Handle Handbag",
+    "category": "bags",
+    "price": 82000,
+    "compareAtPrice": 105000,
+    "description": "Refined compact handbag designed to elevate formal abayas, co-ords, and evening wear.",
+    "fabricOrNotes": "Smooth structured exterior",
+    "image": "/images/products/bags/ext-57.jpg",
+    "gallery": [
+      "/images/products/bags/ext-57.jpg"
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "colors": [
+      {
+        "name": "Red Accent",
+        "hex": "#DC2626"
+      },
+      {
+        "name": "Black",
+        "hex": "#0F172A"
+      }
+    ],
+    "stock": 8,
+    "featured": false,
+    "isNew": true,
+    "rating": 4.7,
+    "reviewsCount": 16
   }
 ];
